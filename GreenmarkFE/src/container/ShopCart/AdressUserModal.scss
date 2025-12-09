@@ -1,0 +1,100 @@
+@import "../../css/styles/_variables.scss";
+
+.modal-content{
+    border-radius: 20px;
+    .address-modal-header{
+        margin-top: 20px;
+        padding: 10px 20px 0 20px;
+        display: flex;
+
+        .address-modal-title{
+            font-size: 25px;
+            color: #3F3F46;
+            font-family: "Lato", bold;
+        }
+
+        .btn-close-modal{
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background-color: #71717A;
+            border: none;
+            width: 25px;
+            height: 25px;
+            padding: 0;
+        }
+    }
+
+    .form-group{
+        label{
+            font-size: 16px;
+            color: #71717A;
+            font-family: "Lato", regular;
+        }
+
+        .required{
+            color: red;
+        }
+        .form-control,.phone-input-wrapper{
+            height: 56px;
+            color: #3F3F46;
+            font-size: 16px;
+            font-family: "Lato", medium;
+            border-radius: 10px;
+
+            &:focus{
+                outline: none;
+                border-color: $main;
+                
+            }
+        }
+
+        .checkbox-label{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            
+            .default-checkbox{
+                background-color: $main;
+                border-radius: 10px;
+                width: 16px;
+                height: 16px;
+                border: 1px solid #71717A;
+                cursor: pointer;
+                flex-shrink: 0;
+                margin: 0;
+                padding: 0;
+                
+                &:checked{
+                    background-color: $main;
+                }
+            }
+            span{
+                font-size: 16px;
+                margin: 0;
+                padding: 0;
+                color: #71717A;
+                font-family: "Lato", regular;
+            }
+        }
+    
+    }
+    
+}
+.address-modal-footer{
+    justify-content: center;
+    .btn-add-address-submit{
+        background: $background-gradient;
+        height: 50px;
+        width: 150px;
+        border-radius: 10px;
+        border: none;
+        color: #fff;
+        font-size: 16px;
+        font-family: "Lato", medium;
+
+    }
+}

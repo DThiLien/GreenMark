@@ -1,0 +1,314 @@
+.add-product-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-product-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  z-index: 10001;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  font-family: "Lato", sans-serif;
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e5e5;
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      font-family: "Lato", sans-serif;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #999;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: all 0.3s;
+
+      &:hover {
+        background-color: #f5f5f5;
+        color: #333;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 24px;
+
+    // Image Upload Section
+    .image-upload-section {
+      margin-bottom: 24px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+
+      .image-preview {
+        width: 120px;
+        height: 120px;
+        min-width: 120px;
+        border: 2px dashed #e5e5e5;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #fafafa;
+        overflow: hidden;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .image-placeholder {
+          color: #999;
+          font-size: 32px;
+        }
+      }
+
+      .image-right-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .image-actions {
+          display: flex;
+          gap: 12px;
+
+          .btn-upload {
+            padding: 8px 16px;
+            background-color: #166534;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: "Lato", sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+
+            &:hover {
+              background-color: #14532d;
+            }
+
+            i {
+              font-size: 14px;
+            }
+          }
+
+          .btn-delete-image {
+            padding: 8px 16px;
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: "Lato", sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+
+            &:hover {
+              background-color: #b91c1c;
+            }
+
+            i {
+              font-size: 14px;
+            }
+          }
+        }
+
+        .image-info {
+          font-size: 12px;
+          color: #666;
+          font-family: "Lato", sans-serif;
+        }
+      }
+    }
+
+    // Form Section
+    .form-section {
+      margin-bottom: 24px;
+      padding: 20px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #fff;
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #3F3F46;
+        font-family: "Lato", sans-serif;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 10px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+
+          label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #71717A;
+            font-family: "Lato", sans-serif;
+            margin-bottom: 8px;
+
+            .required {
+              color: #dc2626;
+            }
+          }
+
+          .form-control {
+            height: 56px;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: "Lato", sans-serif;
+            transition: border-color 0.3s;
+
+            &:focus {
+              outline: none;
+              border-color: #166534;
+            }
+
+            &:disabled {
+              background-color: #f5f5f5;
+              cursor: not-allowed;
+            }
+          }
+
+          .input-with-unit {
+            display: flex;
+            gap: 8px;
+
+            .form-control {
+              flex: 1;
+            }
+
+            .unit-select {
+              width: 80px;
+              height: 56px;
+              padding: 10px 12px;
+              border: 1px solid #ddd;
+              border-radius: 6px;
+              font-size: 14px;
+              font-family: "Lato", sans-serif;
+              background-color: #fff;
+            }
+          }
+
+          textarea.form-control {
+            height: auto;
+            min-height: 100px;
+            resize: vertical;
+          }
+
+          .form-text {
+            font-size: 12px;
+            color: #666;
+            font-family: "Lato", sans-serif;
+            margin-top: 4px;
+          }
+        }
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: 20px 24px;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    justify-content: center;
+
+    .btn-confirm {
+      padding: 10px 24px;
+      background-color: #166534;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: "Lato", sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: #14532d;
+      }
+
+      i {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .add-product-modal {
+    width: 95%;
+    max-height: 95vh;
+
+    .modal-body {
+      .form-section {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+  }
+}
+

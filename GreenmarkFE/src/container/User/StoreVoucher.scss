@@ -1,0 +1,54 @@
+.voucher-page-container {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 30px;
+    box-shadow: none;
+    
+    .voucher-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e5e5;
+        
+        .voucher-title-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #166534;
+            margin: 0;
+        }
+        
+        .voucher-history-link {
+            color: #166534;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+            
+            &:hover {
+                color: #1a7a42;
+                text-decoration: underline;
+            }
+        }
+    }
+    
+    .voucher-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        
+        @media (max-width: 768px) {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .no-vouchers {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+        font-size: 16px;
+    }
+}

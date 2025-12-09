@@ -1,0 +1,152 @@
+@import '../../css/styles/_variables.scss';
+
+.promo_banner {
+  margin-bottom: 20px;
+  font-family: "Lato";
+
+  .promo_content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f6fff6;
+    padding: 20px;
+    border-radius: 12px;
+    position: relative;
+    height: 284px;
+    font-family: "Lato";
+
+    .promo_text {
+      max-width: 60%;   
+       background: #F0FDF4;
+       height: 280px;
+
+      h6 {
+        font-size: 32px;
+        color: $main;
+        margin-bottom: 10px;
+        font-family: "Lato";
+      }
+
+      p {
+        font-size: 18px;
+        color: $main;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-family: "Lato";
+      }
+
+      h3 {
+        font-size: 18px;
+        color: $main;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-family: "Lato";
+      }
+
+      span {
+        font-size: 16px;
+        color: #555;
+        line-height: 1.6;
+        font-family: "Lato";
+      }
+    }
+
+    .promo_badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #ffcc00;
+      color: #000;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-family: "Lato";
+    }
+
+    .promo_image {
+      width: 35%;
+        height: 284px;
+      img {
+        width: 100%;
+        object-fit: contain;
+      }
+    }
+  }
+
+  .promo_banners {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    gap: 15px;
+    align-items: stretch;
+
+    img {
+      flex: 1 1 0;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+      max-height: 380px;
+    }
+
+    img:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 14px rgba(0, 128, 0, 0.25);
+    }
+
+    /* SMALL SCREEN: chuyển sang scroll ngang với scroll-snap */
+    @media (max-width: 1199px) {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+      flex-wrap: nowrap;
+
+      img {
+        flex: 1 1 0;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      &::-webkit-scrollbar {
+        height: 8px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 4px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      img {
+        flex: 0 0 65%;
+        max-width: 65%;
+        min-width: 160px;
+        max-height: 220px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      img {
+        flex: 0 0 90%;
+        max-width: 90%;
+        min-width: 160px;
+        max-height: 200px;
+      }
+    }
+  }
+}
+

@@ -1,0 +1,79 @@
+.home_banner_area{
+    min-height: 450px !important;
+    .box-banner{
+        background: no-repeat center center;
+        background-size: cover;
+        height: 450px;
+
+        .banner_inner{
+            min-height: 450px !important;
+        }
+    }
+
+}
+body{
+    overflow-x: hidden;
+}
+
+// Slider styles
+.slick-slider {
+    position: relative;
+    
+    .slick-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        
+        &:hover {
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        &::before {
+            color: #166534;
+            font-size: 24px;
+            opacity: 1;
+        }
+    }
+    
+    .slick-prev {
+        left: 20px;
+    }
+    
+    .slick-next {
+        right: 20px;
+    }
+    
+    .slick-dots {
+        bottom: 20px;
+        z-index: 10;
+        
+        li {
+            button {
+                &::before {
+                    color: #fff;
+                    font-size: 12px;
+                    opacity: 0.5;
+                }
+            }
+            
+            &.slick-active {
+                button {
+                    &::before {
+                        color: #166534;
+                        opacity: 1;
+                    }
+                }
+            }
+        }
+    }
+}
