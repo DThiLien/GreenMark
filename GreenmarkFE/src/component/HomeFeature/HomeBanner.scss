@@ -1,24 +1,26 @@
-.home_banner_area{
+.home_banner_area {
     min-height: 450px !important;
-    .box-banner{
+
+    .box-banner {
         background: no-repeat center center;
         background-size: cover;
         height: 450px;
 
-        .banner_inner{
+        .banner_inner {
             min-height: 450px !important;
         }
     }
 
 }
-body{
+
+body {
     overflow-x: hidden;
 }
 
 // Slider styles
 .slick-slider {
     position: relative;
-    
+
     .slick-arrow {
         position: absolute;
         top: 50%;
@@ -33,30 +35,30 @@ body{
         justify-content: center;
         cursor: pointer;
         transition: all 0.3s;
-        
+
         &:hover {
             background: rgba(255, 255, 255, 1);
         }
-        
+
         &::before {
             color: #166534;
             font-size: 24px;
             opacity: 1;
         }
     }
-    
+
     .slick-prev {
         left: 20px;
     }
-    
+
     .slick-next {
         right: 20px;
     }
-    
+
     .slick-dots {
         bottom: 20px;
         z-index: 10;
-        
+
         li {
             button {
                 &::before {
@@ -65,7 +67,7 @@ body{
                     opacity: 0.5;
                 }
             }
-            
+
             &.slick-active {
                 button {
                     &::before {

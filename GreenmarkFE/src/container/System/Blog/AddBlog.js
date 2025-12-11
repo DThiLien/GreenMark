@@ -58,10 +58,10 @@ const AddBlog = (props) => {
     let handleOnChangeImage = async (event) => {
         let data = event.target.files;
         let file = data[0];
-        if(file.size > 31312281){
+        if (file.size > 31312281) {
             toast.error("Dung lượng file bé hơn 30mb")
         }
-        else{
+        else {
             let base64 = await CommonUtils.getBase64(file);
             let objectUrl = URL.createObjectURL(file)
             setInputValues({ ...inputValues, ["image"]: base64, ["imageReview"]: objectUrl })
@@ -76,35 +76,24 @@ const AddBlog = (props) => {
     let handleSaveBlog = async () => {
         if (inputValues.isActionADD === true) {
             let res = await createNewBlogrService({
-                shortdescription: inputValues.shortdescription,
+                content: inputValues.content,
                 title: inputValues.title,
-                subjectId: inputValues.subjectId,
                 image: inputValues.image,
-                contentMarkdown: inputValues.contentMarkdown,
-                contentHTML: inputValues.contentHTML,
-                userId: JSON.parse(localStorage.getItem('userData')).id
             })
             if (res && res.errCode === 0) {
                 toast.success("Tạo mới bài đăng thành công !")
                 setInputValues({
                     ...inputValues,
-                    ["shortdescription"]: '',
                     ["title"]: '',
-                    ["subjectId"]: '',
                     ["image"]: '',
-                    ["contentMarkdown"]: '',
-                    ["contentHTML"]: '',
                     ["imageReview"]: ''
                 })
             } else toast.error("Tạo mới bài đăng thất bại")
         } else {
             let res = await updateBlogService({
-                shortdescription: inputValues.shortdescription,
                 title: inputValues.title,
-                subjectId: inputValues.subjectId,
                 image: inputValues.image,
-                contentMarkdown: inputValues.contentMarkdown,
-                contentHTML: inputValues.contentHTML,
+                content: inputValues.content,
                 id: id
             })
             if (res && res.errCode === 0) {
@@ -116,8 +105,7 @@ const AddBlog = (props) => {
     let handleEditorChange = ({ html, text }) => {
         setInputValues({
             ...inputValues,
-            ["contentMarkdown"]: text,
-            ["contentHTML"]: html
+            ["content"]: text,
         })
     }
     return (

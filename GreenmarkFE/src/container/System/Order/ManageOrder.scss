@@ -1,4 +1,4 @@
-@import '../../../css/styles/_variables.scss';
+@import "../../../css/styles/_variables.scss";
 
 .order-management-page {
   padding: 20px 30px;
@@ -213,7 +213,9 @@
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    /* allow dropdowns to overflow vertically while keeping horizontal scroll */
     overflow-x: auto;
+    overflow-y: visible;
     margin-bottom: 20px;
   }
 
@@ -261,7 +263,7 @@
       align-items: center;
       gap: 12px;
 
-      .customer-avatar {
+      .customer-detail-avatar {
         width: 40px;
         height: 40px;
         border-radius: 8px;
@@ -327,6 +329,10 @@
     background-color: #e0f2fe;
     color: #0ea5e9;
   }
+  .status-da-thanh-toan {
+    background-color: #e0f2fe;
+    color: #0ea5e9;
+  }
 
   .status-hoan-thanh {
     background-color: #dcfce7;
@@ -385,13 +391,15 @@
       top: calc(100% + 5px);
       left: 50%;
       transform: translateX(-50%);
-      z-index: 100;
+      z-index: 9999; /* ensure it's above table and sticky headers */
       min-width: 180px;
       background: #fff;
       border: 1px solid #f0f0f0;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       overflow: hidden;
+      max-height: 320px;
+      overflow-y: auto;
 
       .dropdown-item {
         padding: 10px 15px;
@@ -413,6 +421,19 @@
         }
       }
     }
+  }
+
+  /* Hiển thị chỉ báo thanh toán online bên cạnh nhãn trạng thái */
+  .paid-indicator {
+    display: inline-block;
+    margin-left: 8px;
+    background-color: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    vertical-align: middle;
   }
 
   .action-btn {
@@ -475,4 +496,3 @@
     }
   }
 }
-

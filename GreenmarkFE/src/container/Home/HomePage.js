@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import HomeBanner from "../../component/HomeFeature/HomeBanner";
 import MainFeature from "../../component/HomeFeature/MainFeature";
 import CategoryProducts from "../../component/HomeFeature/CategoryProducts";
-import { getProductFeatureService, getProductNewService, getProductRecommendService } from '../../services/userService';
+import HomeBlog from "../../component/HomeFeature/HomeBlog";
+import { getProductFeatureService, getProductNewService, getProductRecommendService, getFeatureBlog } from '../../services/userService';
 import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -10,6 +11,7 @@ import '../../component/HomeFeature/HomeBanner.scss';
 function HomePage(props) {
     const [, setDataProductFeature] = useState([])
     const [, setNewProductFeature] = useState([])
+    const [dataFeatureBlog, setDataFeatureBlog] = useState([])
     
     // Banner images
     const bannerImages = [
@@ -46,6 +48,7 @@ function HomePage(props) {
         }
         fetchProductFeature()
         fetchProductNew()
+        fetchFeatureBlog()
 
         window.scrollTo(0, 0);
     }, [])
@@ -70,6 +73,12 @@ function HomePage(props) {
             setNewProductFeature(res.data)
         }
     }
+    let fetchFeatureBlog = async () => {
+        let res = await getFeatureBlog(6)
+        if (res && res.errCode === 0) {
+            setDataFeatureBlog(res.data)
+        }
+    }
     return (
         <div>
             <Slider {...settings}>
@@ -89,6 +98,13 @@ function HomePage(props) {
             <MainFeature></MainFeature>
             {/* <ProductFeature title={"Gợi ý sản phẩm"} data={dataProductRecommend}></ProductFeature> */}
             <CategoryProducts />
+            {dataFeatureBlog && dataFeatureBlog.length > 0 && (
+                <HomeBlog 
+                    data={dataFeatureBlog}
+                    title="Tin tức nổi bật"
+                    description="Những bài viết được quan tâm nhất"
+                />
+            )}
         </div>
     );
 }

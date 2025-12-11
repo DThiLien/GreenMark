@@ -4,11 +4,10 @@ import bannerPhoto from '../../../src/resources/img/banner-voucher.jfif'
 import voucherTodayPhoto from '../../../src/resources/img/voucher-today.png'
 import voucherAllPhoto from '../../../src/resources/img/voucher-all.jfif';
 import applyVoucherPhoto from '../../../src/resources/img/applyVoucher.jfif';
-import logoVoucher from '../../../src/resources/img/logoVoucher.png'
 import './VoucherHomePage.scss';
 import VoucherItem from './VoucherItem';
 import { getAllVoucher } from '../../services/userService';
-import moment, { now } from 'moment';
+import moment  from 'moment';
 import { toast } from 'react-toastify';
 import { PAGINATION } from '../../utils/constant';
 import ReactPaginate from 'react-paginate';

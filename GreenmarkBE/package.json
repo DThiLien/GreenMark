@@ -1,7 +1,7 @@
 {
-  "name": "ecomapi",
+  "name": "greenmark",
   "version": "1.0.0",
-  "description": "backend nodejs ecom",
+  "description": "backend nodejs greenmark",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -15,7 +15,7 @@
   },
   "keywords": [
     "fullstack",
-    "ecom"
+    "greenmark"
   ],
   "author": "bingo2706",
   "license": "ISC",

@@ -84,6 +84,20 @@ let getNewBlog = async (req, res) => {
         })
     }
 }
+let getFeatureBlogS2 = async (req, res) => {
+    try {
+        console.log('getFeatureBlogS2 - req.query:', req.query);
+        let data = await blogService.getFeatureBlogS2(req.query);
+        console.log('getFeatureBlogS2 - response data count:', data.data ? data.data.length : 0);
+        return res.status(200).json(data);
+    } catch (error) {
+        console.log('getFeatureBlogS2 error:', error)
+        return res.status(200).json({
+            errCode: -1,
+            errMessage: 'Error from server'
+        })
+    }
+}
 module.exports = {
     createNewBlog: createNewBlog,
     getDetailBlogById: getDetailBlogById,
@@ -91,5 +105,6 @@ module.exports = {
     updateBlog: updateBlog,
     deleteBlog: deleteBlog,
     getFeatureBlog:getFeatureBlog,
+    getFeatureBlogS2:getFeatureBlogS2,
     getNewBlog:getNewBlog
 }

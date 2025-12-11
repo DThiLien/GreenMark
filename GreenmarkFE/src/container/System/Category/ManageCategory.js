@@ -38,46 +38,46 @@ const ManageCategory = () => {
                 keyword: searchKeyword
             })
             console.log('Categories API response:', arrData)
-            
+
             if (arrData && arrData.errCode === 0) {
                 console.log('Categories data:', arrData.data)
                 console.log('Categories count:', arrData.count)
                 setdataCategory(arrData.data || [])
                 setCount(Math.ceil((arrData.count || 0) / PAGINATION.pagerow))
-            
-            // Get classifications directly from category data
-            let brandsMap = {}
-            arrData.data.forEach((category) => {
-                // Get classifications from category.classifications (stored in Categories table)
-                let classifications = []
-                if (category.classifications) {
-                    // Check if it's already an array
-                    if (Array.isArray(category.classifications)) {
-                        classifications = category.classifications.map(c => ({
-                            code: c.code || '',
-                            value: c.name || c.value || '',
-                            name: c.name || c.value || ''
-                        }))
-                    } 
-                    // If it's a string, try to parse as JSON
-                    else if (typeof category.classifications === 'string') {
-                        try {
-                            const parsed = JSON.parse(category.classifications)
-                            if (Array.isArray(parsed)) {
-                                classifications = parsed.map(c => ({
-                                    code: c.code || '',
-                                    value: c.name || c.value || '',
-                                    name: c.name || c.value || ''
-                                }))
+
+                // Get classifications directly from category data
+                let brandsMap = {}
+                arrData.data.forEach((category) => {
+                    // Get classifications from category.classifications (stored in Categories table)
+                    let classifications = []
+                    if (category.classifications) {
+                        // Check if it's already an array
+                        if (Array.isArray(category.classifications)) {
+                            classifications = category.classifications.map(c => ({
+                                code: c.code || '',
+                                value: c.name || c.value || '',
+                                name: c.name || c.value || ''
+                            }))
+                        }
+                        // If it's a string, try to parse as JSON
+                        else if (typeof category.classifications === 'string') {
+                            try {
+                                const parsed = JSON.parse(category.classifications)
+                                if (Array.isArray(parsed)) {
+                                    classifications = parsed.map(c => ({
+                                        code: c.code || '',
+                                        value: c.name || c.value || '',
+                                        name: c.name || c.value || ''
+                                    }))
+                                }
+                            } catch (e) {
+                                console.log('Error parsing classifications JSON for category:', category.name, e)
                             }
-                        } catch (e) {
-                            console.log('Error parsing classifications JSON for category:', category.name, e)
                         }
                     }
-                }
-                brandsMap[category.id] = classifications
-            })
-            setBrandsByCategory(brandsMap)
+                    brandsMap[category.id] = classifications
+                })
+                setBrandsByCategory(brandsMap)
             } else {
                 console.error('Error fetching categories:', arrData)
                 if (arrData && arrData.errMessage) {
@@ -127,12 +127,12 @@ const ManageCategory = () => {
                 // Check if image is already a data URL or needs base64 prefix
                 if (typeof category.image === 'string') {
                     let base64String = category.image.trim()
-                    
+
                     // If already a proper data URL, return as is
                     if (base64String.startsWith('data:image/')) {
                         return base64String
                     }
-                    
+
                     // If it has malformed prefix like "dataimage/pngbase64", extract the base64 part
                     if (base64String.includes('base64')) {
                         const base64Match = base64String.match(/base64[,]?(.+)$/i)
@@ -140,16 +140,16 @@ const ManageCategory = () => {
                             base64String = base64Match[1].trim()
                         }
                     }
-                    
+
                     // Remove any non-base64 characters (keep only A-Z, a-z, 0-9, +, /, =)
                     base64String = base64String.replace(/[^A-Za-z0-9+/=]/g, '')
-                    
+
                     // Base64 strings need to be padded to be a multiple of 4
                     // Add padding if needed
                     while (base64String.length % 4 !== 0) {
                         base64String += '='
                     }
-                    
+
                     // Check if base64 string is valid and not empty
                     if (base64String.length > 0) {
                         // Try to detect image type from base64 header
@@ -157,7 +157,7 @@ const ManageCategory = () => {
                         try {
                             // Try to decode a small portion to validate
                             atob(base64String.substring(0, Math.min(100, base64String.length)))
-                            
+
                             // Detect image type from base64 signature
                             if (base64String.startsWith('iVBORw0KGgo')) {
                                 imageType = 'image/png'
@@ -183,7 +183,7 @@ const ManageCategory = () => {
                             }
                             // Otherwise keep default jpeg
                         }
-                        
+
                         const dataUrl = `data:${imageType};base64,${base64String}`
                         return dataUrl
                     }
@@ -194,7 +194,7 @@ const ManageCategory = () => {
         }
         return null
     }
-    
+
     // Get category initials for placeholder
     const getCategoryInitials = (categoryName) => {
         if (!categoryName) return ''
@@ -204,18 +204,8 @@ const ManageCategory = () => {
         }
         return categoryName.substring(0, 2).toUpperCase()
     }
-    
-    // Get category icon (placeholder - you can replace with actual icons)
-    const getCategoryIcon = (categoryName) => {
-        // Return appropriate icon based on category name
-        // For now, return a default icon
-        return 'fas fa-folder'
-    }
 
-    // Get number of classifications (brands) for a category
-    const getClassificationCount = (categoryId) => {
-        return brandsByCategory[categoryId]?.length || 0
-    }
+
 
     return (
         <div className="category-management-page">
@@ -250,7 +240,7 @@ const ManageCategory = () => {
                         <i className="fas fa-file-excel"></i>
                         Import
                     </button>
-                    <button 
+                    <button
                         className="btn-add-category"
                         onClick={() => {
                             setEditCategoryId(null);
@@ -275,7 +265,7 @@ const ManageCategory = () => {
                             <div key={index} className="category-item">
                                 <div className="category-header">
                                     <div className="category-left">
-                                        <button 
+                                        <button
                                             className="expand-btn"
                                             onClick={() => handleToggleExpand(item.id)}
                                         >
@@ -285,8 +275,8 @@ const ManageCategory = () => {
                                             {(() => {
                                                 const imageUrl = getCategoryImage(item);
                                                 return imageUrl ? (
-                                                    <img 
-                                                        src={imageUrl} 
+                                                    <img
+                                                        src={imageUrl}
                                                         alt={item.name}
                                                         onError={(e) => {
                                                             // Hide image and show placeholder on error
@@ -299,9 +289,9 @@ const ManageCategory = () => {
                                                     />
                                                 ) : null;
                                             })()}
-                                            <div 
-                                                className="category-icon-placeholder" 
-                                                style={{display: getCategoryImage(item) ? 'none' : 'flex'}}
+                                            <div
+                                                className="category-icon-placeholder"
+                                                style={{ display: getCategoryImage(item) ? 'none' : 'flex' }}
                                             >
                                                 {getCategoryInitials(item.name)}
                                             </div>
@@ -329,7 +319,7 @@ const ManageCategory = () => {
                                         </div>
                                     </div>
                                     <div className="category-actions">
-                                        <button 
+                                        <button
                                             className="btn-edit"
                                             onClick={() => {
                                                 setEditCategoryId(item.id);
@@ -339,7 +329,7 @@ const ManageCategory = () => {
                                             <i className="fas fa-pencil-alt"></i>
                                             Chỉnh sửa
                                         </button>
-                                        <button 
+                                        <button
                                             className="btn-delete"
                                             onClick={(e) => handleDeleteCategory(e, item.id)}
                                         >
@@ -371,7 +361,7 @@ const ManageCategory = () => {
             {/* Pagination */}
             {count > 1 && (
                 <div className="pagination">
-                    <button 
+                    <button
                         className="page-btn"
                         disabled={numberPage === 0}
                         onClick={() => {
@@ -384,7 +374,7 @@ const ManageCategory = () => {
                     <span className="page-info">
                         Trang {numberPage + 1} / {count}
                     </span>
-                    <button 
+                    <button
                         className="page-btn"
                         disabled={numberPage >= count - 1}
                         onClick={() => {

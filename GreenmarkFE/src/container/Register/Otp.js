@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import './Otp.scss';
 import firebase from '../../utils/firebase';
 import { toast } from 'react-toastify';
 import { createNewUser, handleLoginService } from '../../services/userService'

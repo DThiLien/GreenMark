@@ -4,13 +4,13 @@ import CommentFormBlog from '../../component/Blog/CommentFormBlog';
 import RightBlog from '../../component/Blog/RightBlog';
 import {
   getDetailBlogByIdService, getAllCategoryBlogService, createNewcommentService,
-  getAllcommentByBlogIdService, getFeatureBlog
+  getAllcommentByBlogIdService, getFeatureBlogS2
 } from '../../services/userService'
 import { Link, useParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import moment from 'moment';
 function DetailBlog(props) {
-  const [dataSubject, setdataSubject] = useState([])
+  const [, setdataSubject] = useState([])
   const [dataComment, setdataComment] = useState([])
   const [dataBlog, setdataBlog] = useState({})
   const { id } = useParams();
@@ -42,7 +42,7 @@ function DetailBlog(props) {
     }
   }
   let loadFeatureBlog = async () => {
-    let res = await getFeatureBlog(6)
+    let res = await getFeatureBlogS2(6)
     if (res && res.errCode === 0) {
       setdataFeatureBlog(res.data)
     }
@@ -78,43 +78,22 @@ function DetailBlog(props) {
   }
   return (
     <>
-      <section class="banner_area">
-        <div class="banner_inner d-flex align-items-center">
-          <div class="container">
-            <div class="banner_content d-md-flex justify-content-between align-items-center">
-              <div class="mb-3 mb-md-0">
-                <h2>Chi tiết bài đăng</h2>
-                <p>Theo dõi bài đăng để nhận thông tin mới nhất</p>
-              </div>
-              <div class="page_link">
-                <Link to={"/"}>Trang chủ</Link>
-                <Link to={"/blog"}>Tin tức</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="blog_area single-post-area section_gap">
+      <section className="blog_area single-post-area">
         <div className="container">
           <div className="row">
             <div className="col-lg-8 posts-list">
               <div className="single-post">
                 <div className="feature-img">
-                  <img style={{ width: '100%', height: '514px', objectFit: 'cover' }} className="img-fluid" src={dataBlog.image} alt="" />
+                  <img style={{ width: '100%', height: '514px', objectFit: 'cover', borderRadius: '10px', paddingTop: '50px' }} className="img-fluid" src={dataBlog.image} alt="" />
                 </div>
                 <div className="blog_details">
-                  <h2>{dataBlog.title}</h2>
+                  <h2 style={{ color: '#198754', fontWeight: 'bold', marginTop: '30px' }}>{dataBlog.title}</h2>
                   <ul className="blog-info-link mt-3 mb-4">
-                    <li><span style={{ cursor: 'default' }}><i className="ti-user" /> {dataBlog.userData && dataBlog.userData.firstName + " " + dataBlog.userData.lastName}</span></li>
+                    <li><span style={{ cursor: 'default' }}><i className="far fa-clock" /> {moment(dataBlog.createdAt).format("HH:mm A, DD/MM/YYYY")}</span></li>
                     <li><span style={{ cursor: 'default' }}><i className="ti-comments" /> {dataComment.length} Bình luận</span></li>
                   </ul>
-                  <div className="quote-wrapper">
-                    <div className="quotes">
-                      {dataBlog.shortdescription}
-                    </div>
-                  </div>
-                  <p dangerouslySetInnerHTML={{ __html: dataBlog.contentHTML }} className="excert">
-
+                  <p className="excert">
+                    {dataBlog.content}
                   </p>
 
                 </div>
@@ -135,12 +114,16 @@ function DetailBlog(props) {
                     return null;
                   })
                 }
-
-
               </div>
               <CommentFormBlog handleAddComment={handleAddComment} />
             </div>
-            <RightBlog dataFeatureBlog={dataFeatureBlog} isPage={false} data={dataSubject}></RightBlog>
+
+            <RightBlog
+              dataFeatureBlog={dataFeatureBlog}
+              isPage={false}
+
+              title="Tin tức nổi bật"
+            />
           </div>
         </div>
       </section>

@@ -1,23 +1,18 @@
 import React, { useEffect, useState } from "react";
 import ShopCartItem from "../../component/ShopCart/ShopCartItem";
 import { useSelector, useDispatch } from "react-redux";
+import { getItemCartStart } from "../../action/ShopCartAction";
+
 import {
-  ChooseTypeShipStart,
-  getItemCartStart,
-} from "../../action/ShopCartAction";
-import storeVoucherLogo from "../../../src/resources/img/storeVoucher.png";
-import {
-  getAllTypeShip,
   getAllAddressUserByUserIdService,
   createNewAddressUserrService,
 } from "../../services/userService";
 import "./ShopCartPage.scss";
 import VoucherModal from "./VoucherModal";
-import { Link, useHistory } from "react-router-dom";
+import { useHistory } from "react-router-dom";
 import AddressUsersModal from "./AdressUserModal";
 import { toast } from "react-toastify";
 import CommonUtils from "../../utils/CommonUtils";
-import { FaEdit, FaTrash } from "react-icons/fa";
 
 function ShopCartPage(props) {
   const dispatch = useDispatch();
@@ -25,14 +20,12 @@ function ShopCartPage(props) {
   const [isOpenModal, setisOpenModal] = useState(false);
   const [isOpenModalAddressUser, setisOpenModalAddressUser] = useState(false);
   const [user, setuser] = useState();
-  const [typeShip, settypeShip] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]); // Track selected items
   const [deliveryTimeEnabled, setDeliveryTimeEnabled] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [deliveryTimeFrom, setDeliveryTimeFrom] = useState("");
   const [deliveryTimeTo, setDeliveryTimeTo] = useState("");
   const [notes, setNotes] = useState("");
-  let dataTypeShip = useSelector((state) => state.shopcart.dataTypeShip);
   let dataCart = useSelector((state) => state.shopcart.listCartItem);
   let dataVoucher = useSelector((state) => state.shopcart.dataVoucher);
   const [priceShip, setpriceShip] = useState(0);
@@ -45,21 +38,6 @@ function ShopCartPage(props) {
     } else {
       toast.error("Hãy đăng nhập để mua hàng");
       return;
-    }
-
-    let fetchTypeShip = async () => {
-      let res = await getAllTypeShip({
-        limit: "",
-        offset: "",
-        keyword: "",
-      });
-      if (res && res.errCode === 0) {
-        settypeShip(res.data);
-      }
-    };
-    fetchTypeShip();
-    if (dataTypeShip && dataTypeShip.price) {
-      setpriceShip(dataTypeShip.price);
     }
   }, []);
 
@@ -194,11 +172,6 @@ function ShopCartPage(props) {
 
   let closeModalFromVoucherItem = () => {
     setisOpenModal(false);
-  };
-
-  let hanldeOnChangeTypeShip = (item) => {
-    setpriceShip(item.price);
-    dispatch(ChooseTypeShipStart(item));
   };
 
   const discountAmount =

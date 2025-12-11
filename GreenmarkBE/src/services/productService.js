@@ -56,7 +56,7 @@ let createNewProduct = (data) => {
                         console.error('Error converting image to buffer:', error);
                     }
                 }
-                
+
                 let product = await db.Product.create({
                     name: data.name,
                     brand: data.brand || null, // Thương hiệu
@@ -69,7 +69,7 @@ let createNewProduct = (data) => {
                     description: data.description || null, // Mô tả
                     image: imageBuffer // Hình ảnh sản phẩm
                 })
-                
+
                 resolve({
                     errCode: 0,
                     errMessage: 'ok'
@@ -77,7 +77,7 @@ let createNewProduct = (data) => {
             }
         } catch (error) {
             console.error('Error creating product:', error);
-            
+
             // Xử lý các lỗi database phổ biến
             if (error.name === 'SequelizeUniqueConstraintError') {
                 resolve({
@@ -113,16 +113,19 @@ let createNewProduct = (data) => {
 let getAllProductAdmin = (data) => {
     return new Promise(async (resolve, reject) => {
         try {
-            
+
             // Try to load products without associations first to see if basic query works
             let objectFilter = {
                 raw: true,
-                nest: true
+                nest: true,
+                attributes: {
+                    exclude: ['brand']
+                }
             }
-            
+
             // Build where clause
             let whereClause = {}
-            
+
             // Only set limit/offset if both are provided and not empty strings
             if (data.limit && data.limit !== '' && data.offset !== undefined && data.offset !== '') {
                 objectFilter.limit = +data.limit
@@ -146,7 +149,7 @@ let getAllProductAdmin = (data) => {
             if (data.statusId && data.statusId !== 'ALL') {
                 whereClause.statusId = data.statusId
             }
-            
+
             // Only set where if there are conditions
             if (Object.keys(whereClause).length > 0) {
                 objectFilter.where = whereClause
@@ -171,7 +174,7 @@ let getAllProductAdmin = (data) => {
             } catch (queryError) {
                 throw queryError
             }
-            
+
             // Now manually load associations for each product (skip if models don't exist)
             if (db.Category && db.Classification && db.Allcode) {
                 for (let i = 0; i < res.rows.length; i++) {
@@ -181,7 +184,7 @@ let getAllProductAdmin = (data) => {
                             // Convert to integer if needed
                             const categoryId = typeof res.rows[i].categoryId === 'string' ? parseInt(res.rows[i].categoryId) : res.rows[i].categoryId
                             if (!isNaN(categoryId)) {
-                                const category = await db.Category.findOne({ 
+                                const category = await db.Category.findOne({
                                     where: { id: categoryId },
                                     attributes: ['id', 'name', 'code'],
                                     raw: true
@@ -192,14 +195,14 @@ let getAllProductAdmin = (data) => {
                             // Continue even if category load fails
                         }
                     }
-                    
+
                     // Load classification
                     if (res.rows[i].classificationId) {
                         try {
                             // Convert to integer if needed
                             const classificationId = typeof res.rows[i].classificationId === 'string' ? parseInt(res.rows[i].classificationId) : res.rows[i].classificationId
                             if (!isNaN(classificationId)) {
-                                const classification = await db.Classification.findOne({ 
+                                const classification = await db.Classification.findOne({
                                     where: { id: classificationId },
                                     attributes: ['id', 'name', 'code'],
                                     raw: true
@@ -210,11 +213,11 @@ let getAllProductAdmin = (data) => {
                             // Continue even if classification load fails
                         }
                     }
-                    
+
                     // Load status
                     if (res.rows[i].statusId) {
                         try {
-                            const status = await db.Allcode.findOne({ 
+                            const status = await db.Allcode.findOne({
                                 where: { code: res.rows[i].statusId },
                                 attributes: ['value', 'code'],
                                 raw: true
@@ -226,7 +229,7 @@ let getAllProductAdmin = (data) => {
                     }
                 }
             }
-            
+
             // Process images and prices for all products
             for (let i = 0; i < res.rows.length; i++) {
                 // Convert image to base64 string for display
@@ -242,11 +245,11 @@ let getAllProductAdmin = (data) => {
                 // Price is now directly in the product
                 res.rows[i].price = res.rows[i].discountPrice
             }
-            
+
             if (data.sortPrice && data.sortPrice === "true") {
                 res.rows.sort(dynamicSortMultiple("price"))
             }
-            
+
             resolve({
                 errCode: 0,
                 data: res.rows,
@@ -262,6 +265,9 @@ let getAllProductUser = (data) => {
         try {
             let objectFilter = {
                 where: { statusId: 'S1' },
+                attributes: {
+                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
+                },
                 include: [
                     { model: db.Classification, as: 'classificationData', attributes: ['id', 'name', 'code'], required: false },
                     { model: db.Category, as: 'categoryData', attributes: ['id', 'name', 'code'], required: false },
@@ -294,7 +300,7 @@ let getAllProductUser = (data) => {
             if (data.keyword && data.keyword !== '') {
                 objectFilter.where.name = { [Op.substring]: data.keyword }
             }
-            
+
             // Safe logging - avoid circular references
             const logFilter = {
                 where: objectFilter.where,
@@ -318,23 +324,23 @@ let getAllProductUser = (data) => {
                         res.rows[i].image = res.rows[i].image
                     }
                 }
-                
+
                 // Load productDetail and productImage for each product (if table exists)
                 try {
                     let objectFilterProductDetail = {
-                        where: { productId: res.rows[i].id }, 
+                        where: { productId: res.rows[i].id },
                         raw: true
                     }
                     res.rows[i].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
-                    
+
                     if (res.rows[i].productDetail && res.rows[i].productDetail.length > 0) {
                         for (let j = 0; j < res.rows[i].productDetail.length; j++) {
                             try {
-                                res.rows[i].productDetail[j].productImage = await db.ProductImage.findAll({ 
-                                    where: { productdetailId: res.rows[i].productDetail[j].id }, 
-                                    raw: true 
+                                res.rows[i].productDetail[j].productImage = await db.ProductImage.findAll({
+                                    where: { productdetailId: res.rows[i].productDetail[j].id },
+                                    raw: true
                                 })
-                                
+
                                 // Convert productImage to base64
                                 if (res.rows[i].productDetail[j].productImage && res.rows[i].productDetail[j].productImage.length > 0) {
                                     for (let k = 0; k < res.rows[i].productDetail[j].productImage.length; k++) {
@@ -460,7 +466,7 @@ let getDetailProductById = (id) => {
                     where: { id: id },
                     raw: true
                 })
-                
+
                 // Load associations manually
                 if (res) {
                     // Load category
@@ -468,7 +474,7 @@ let getDetailProductById = (id) => {
                         try {
                             const categoryId = typeof res.categoryId === 'string' ? parseInt(res.categoryId) : res.categoryId
                             if (!isNaN(categoryId) && db.Category) {
-                                const category = await db.Category.findOne({ 
+                                const category = await db.Category.findOne({
                                     where: { id: categoryId },
                                     attributes: ['id', 'name', 'code'],
                                     raw: true
@@ -479,13 +485,13 @@ let getDetailProductById = (id) => {
                             console.error('Error loading category:', err.message)
                         }
                     }
-                    
+
                     // Load classification
                     if (res.classificationId) {
                         try {
                             const classificationId = typeof res.classificationId === 'string' ? parseInt(res.classificationId) : res.classificationId
                             if (!isNaN(classificationId) && db.Classification) {
-                                const classification = await db.Classification.findOne({ 
+                                const classification = await db.Classification.findOne({
                                     where: { id: classificationId },
                                     attributes: ['id', 'name', 'code'],
                                     raw: true
@@ -496,11 +502,11 @@ let getDetailProductById = (id) => {
                             console.error('Error loading classification:', err.message)
                         }
                     }
-                    
+
                     // Load status
                     if (res.statusId && db.Allcode) {
                         try {
-                            const status = await db.Allcode.findOne({ 
+                            const status = await db.Allcode.findOne({
                                 where: { code: res.statusId },
                                 attributes: ['value', 'code'],
                                 raw: true
@@ -510,7 +516,7 @@ let getDetailProductById = (id) => {
                             console.error('Error loading status:', err.message)
                         }
                     }
-                    
+
                     // No productDetail table - all data comes from product table
                     // Set empty array for productDetail to maintain compatibility
                     res.productDetail = []
@@ -536,7 +542,7 @@ let getDetailProductById = (id) => {
                         }
                     }
                 }
-                
+
                 // Create productImage array from product.image for compatibility
                 if (res.image) {
                     res.productImage = [{
@@ -546,14 +552,14 @@ let getDetailProductById = (id) => {
                 } else {
                     res.productImage = []
                 }
-                
+
                 // Ensure productDetail is always an array (even if empty)
                 if (!res.productDetail) {
                     res.productDetail = []
                 }
-                
+
                 console.log(`[getDetailProductById] Final response - productImage length: ${res.productImage ? res.productImage.length : 0}`)
-                
+
                 resolve({
                     errCode: 0,
                     data: res
@@ -588,7 +594,7 @@ let updateProduct = (data) => {
                     product.discountPrice = data.discountPrice || product.discountPrice;
                     product.weight = data.weight || product.weight;
                     product.description = data.description || product.description;
-                    
+
                     // Handle image update if provided
                     if (data.image) {
                         let base64Image = data.image;
@@ -628,12 +634,12 @@ let deleteProduct = (data) => {
                 })
                 return;
             }
-            
+
             let product = await db.Product.findOne({
                 where: { id: data.id },
                 raw: false
             })
-            
+
             if (!product) {
                 resolve({
                     errCode: 2,
@@ -641,17 +647,17 @@ let deleteProduct = (data) => {
                 })
                 return;
             }
-            
+
             // Delete related product details first
             let productDetails = await db.ProductDetail.findAll({
                 where: { productId: data.id },
                 raw: false
             })
-            
+
             if (productDetails && productDetails.length > 0) {
                 for (let productDetail of productDetails) {
                     const productDetailId = productDetail.id || productDetail.dataValues?.id;
-                    
+
                     if (productDetailId) {
                         try {
                             // Delete product detail images
@@ -661,7 +667,7 @@ let deleteProduct = (data) => {
                         } catch (err) {
                             // Continue even if images don't exist
                         }
-                        
+
                         try {
                             // Delete product detail sizes
                             await db.ProductDetailSize.destroy({
@@ -670,7 +676,7 @@ let deleteProduct = (data) => {
                         } catch (err) {
                             // Continue even if sizes don't exist
                         }
-                        
+
                         try {
                             // Delete product detail
                             await db.ProductDetail.destroy({
@@ -682,12 +688,12 @@ let deleteProduct = (data) => {
                     }
                 }
             }
-            
+
             // Delete the product
             await db.Product.destroy({
                 where: { id: data.id }
             })
-            
+
             resolve({
                 errCode: 0,
                 errMessage: 'ok'
@@ -1243,6 +1249,9 @@ let getProductFeature = (limit) => {
         try {
             let res = await db.Product.findAll({
                 where: { statusId: 'S1' },
+                attributes: {
+                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
+                },
                 include: [
                     { model: db.Allcode, as: 'statusData', attributes: ['value', 'code'], required: false },
                 ],
@@ -1286,6 +1295,9 @@ let getProductNew = (limit) => {
         try {
             let res = await db.Product.findAll({
                 where: { statusId: 'S1' },
+                attributes: {
+                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
+                },
                 include: [
                     { model: db.Allcode, as: 'statusData', attributes: ['value', 'code'], required: false },
                 ],

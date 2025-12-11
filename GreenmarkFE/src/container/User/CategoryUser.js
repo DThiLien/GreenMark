@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from "react-router-dom";
-import { FaUser, FaIdCard, FaMapMarkerAlt, FaShoppingBag, FaLock, FaSignOutAlt } from 'react-icons/fa';
+import { FaUser, FaIdCard, FaMapMarkerAlt, FaShoppingBag, FaLock, FaSignOutAlt, FaNewspaper } from 'react-icons/fa';
 import './CategoryUser.scss';
 
 function CategoryUser(props) {
@@ -28,10 +28,11 @@ function CategoryUser(props) {
                             <span>Tài khoản</span>
                         </Link>
                     </li>
+                   
                     <li className={isActive(`/user/store-voucher/${props.id}`) ? 'active' : ''}>
                         <Link to={`/user/store-voucher/${props.id}`}>
                             <FaIdCard className="menu-icon" />
-                            <span>Kho Voucher</span>
+                            <span>Thẻ thành viên</span>
                         </Link>
                     </li>
                     <li className={isActive(`/user/address/${props.id}`) ? 'active' : ''}>

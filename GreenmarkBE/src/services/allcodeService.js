@@ -95,9 +95,12 @@ let getAllCodeService = (typeInput) => {
                     // For other types, use Allcode table as before
                     try {
                         let allcode = await db.Allcode.findAll({
-                            where: { type: typeInput }
+                            where: { type: typeInput },
+                            attributes: {
+                                exclude: ['image']
+                            }
                         })
-                        
+
                         // Nếu không tìm thấy dữ liệu và type là ORDER_STATUS, tự động insert
                         if (allcode.length === 0 && typeInput === 'ORDER_STATUS') {
                             console.log('⚠️  Không tìm thấy dữ liệu ORDER_STATUS, đang tự động tạo...');
@@ -111,7 +114,7 @@ let getAllCodeService = (typeInput) => {
                                     { code: "CANCELLED", value: "Đã hủy" },
                                     { code: "REJECTED", value: "Từ chối" },
                                 ];
-                                
+
                                 for (const status of orderStatuses) {
                                     try {
                                         await db.Allcode.findOrCreate({
@@ -126,7 +129,7 @@ let getAllCodeService = (typeInput) => {
                                         console.error(`Lỗi khi tạo ${status.code}:`, createError.message);
                                     }
                                 }
-                                
+
                                 // Lấy lại dữ liệu sau khi insert
                                 allcode = await db.Allcode.findAll({
                                     where: { type: typeInput }
@@ -136,7 +139,7 @@ let getAllCodeService = (typeInput) => {
                                 console.error('Lỗi khi tự động insert ORDER_STATUS:', autoInsertError);
                             }
                         }
-                        
+
                         resolve({
                             errCode: 0,
                             data: allcode
@@ -256,26 +259,28 @@ let getListAllCodeService = (data) => {
         try {
             let objectFilter = {
                 where: { type: data.type },
-             
+                attributes: {
+                    exclude: ['image']
+                }
             }
             if (data.limit && data.offset) {
                 objectFilter.limit = +data.limit
                 objectFilter.offset = +data.offset
             }
-            if(data.keyword !=='') objectFilter.where = {...objectFilter.where, value: {[Op.substring]: data.keyword  } }
-                let allcode = await db.Allcode.findAndCountAll(objectFilter)
-                // Convert image to base64 for each category
-                for (let i = 0; i < allcode.rows.length; i++) {
-                    if (allcode.rows[i].image) {
-                        allcode.rows[i].image = allcode.rows[i].image.toString('base64')
-                    }
+            if (data.keyword !== '') objectFilter.where = { ...objectFilter.where, value: { [Op.substring]: data.keyword } }
+            let allcode = await db.Allcode.findAndCountAll(objectFilter)
+            // Convert image to base64 for each category
+            for (let i = 0; i < allcode.rows.length; i++) {
+                if (allcode.rows[i].image) {
+                    allcode.rows[i].image = allcode.rows[i].image.toString('base64')
                 }
-                resolve({
-                    errCode: 0,
-                    data: allcode.rows,
-                    count: allcode.count
-                })
-         
+            }
+            resolve({
+                errCode: 0,
+                data: allcode.rows,
+                count: allcode.count
+            })
+
         } catch (error) {
             reject(error)
         }
@@ -294,17 +299,17 @@ let getAllCategoryBlog = (typeInput) => {
                 let allcode = await db.Allcode.findAll({
                     where: { type: typeInput }
                 })
-                for(let i = 0 ; i< allcode.length ; i++){
-                    let blog = await db.Blog.findAll({where:{subjectId:allcode[i].code}})
-                    if(blog) 
-                    allcode[i].countPost = blog.length
+                for (let i = 0; i < allcode.length; i++) {
+                    let blog = await db.Blog.findAll({ where: { subjectId: allcode[i].code } })
+                    if (blog)
+                        allcode[i].countPost = blog.length
                     // Convert image to base64
                     if (allcode[i].image) {
                         allcode[i].image = allcode[i].image.toString('base64')
                     }
                 }
-                  
-               
+
+
                 resolve({
                     errCode: 0,
                     data: allcode
@@ -322,5 +327,5 @@ module.exports = {
     getDetailAllCodeById: getDetailAllCodeById,
     handleDeleteAllCode: handleDeleteAllCode,
     getListAllCodeService: getListAllCodeService,
-    getAllCategoryBlog:getAllCategoryBlog
+    getAllCategoryBlog: getAllCategoryBlog
 }

@@ -1,10 +1,8 @@
 import React from 'react';
 import './MainFeature.scss';
 
-const bannerve = '/resources/img/banner/banner-vegetable.png'; 
-const banner1 = '/resources/img/banner/banner1.png';
-const banner2 = '/resources/img/banner/banner2.png';
-const banner3 = '/resources/img/banner/banner3.png';
+const bannerve = '/resources/img/banner/banner-vegetable.png';
+
 
 function MainFeature(props) {
   return (
@@ -27,12 +25,6 @@ function MainFeature(props) {
           </span>
         </div>
       </div>
-      <div className="container promo_banners">
-        <img src={banner1} alt="Banner 1" />
-        <img src={banner2} alt="Banner 2" />
-        <img src={banner3} alt="Banner 3" />
-      </div>
-      <div className="container container_categories_slider"></div>
     </div>
   );
 }

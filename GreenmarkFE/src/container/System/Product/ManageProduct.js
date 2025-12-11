@@ -17,7 +17,7 @@ const ManageProduct = () => {
     const [classificationId, setClassificationId] = useState('ALL')
     const [statusId, setStatusId] = useState('ALL')
     const [isLoadingMore, setIsLoadingMore] = useState(false)
-    
+
     const [categories, setCategories] = useState([])
     const [classifications, setClassifications] = useState([])
     const [statusOptions] = useState([
@@ -55,7 +55,7 @@ const ManageProduct = () => {
     let loadProduct = async (searchKeyword = keyword, reset = true) => {
         try {
             const currentOffset = reset ? 0 : dataProduct.length;
-            
+
             const params = {
                 categoryId: categoryId || 'ALL',
                 classificationId: classificationId || 'ALL',
@@ -65,7 +65,7 @@ const ManageProduct = () => {
                 offset: currentOffset
             }
             console.log('Loading products with params:', JSON.stringify(params, null, 2))
-            
+
             let arrData = await getAllProductAdmin({
                 sortName: '',
                 sortPrice: '',
@@ -76,20 +76,20 @@ const ManageProduct = () => {
                 offset: params.offset,
                 keyword: params.keyword
             })
-            
+
             console.log('Product API response:', arrData)
-            
+
             if (arrData && arrData.errCode === 0) {
                 let filteredData = arrData.data || []
                 console.log('Filtered data before status filter:', filteredData.length, filteredData)
-                
+
                 // Filter by status if not ALL
                 if (statusId !== 'ALL') {
                     filteredData = filteredData.filter(item => item.statusData?.code === statusId)
                 }
-                
+
                 console.log('Filtered data after status filter:', filteredData.length)
-                
+
                 // Extract unique classifications from products for filter dropdown
                 const uniqueClassifications = {}
                 filteredData.forEach(item => {
@@ -101,7 +101,7 @@ const ManageProduct = () => {
                     }
                 })
                 setClassifications(Object.values(uniqueClassifications))
-                
+
                 if (reset) {
                     setdataProduct(filteredData)
                 } else {
@@ -126,32 +126,11 @@ const ManageProduct = () => {
         }
     }
 
-    // Functions for ban/active product - kept for future use
-    // let handleBanProduct = async (id) => {
-    //     let data = await handleBanProductService({ id: id })
-    //     if (data && data.errCode === 0) {
-    //         toast.success("Ẩn sản phẩm thành công!")
-    //         setnumberPage(0)
-    //         await loadProduct()
-    //     } else {
-    //         toast.error("Ẩn sản phẩm thất bại!")
-    //     }
-    // }
 
-    // let handleActiveProduct = async (id) => {
-    //     let data = await handleActiveProductService({ id: id })
-    //     if (data && data.errCode === 0) {
-    //         toast.success("Hiện sản phẩm thành công!")
-    //         setnumberPage(0)
-    //         await loadProduct()
-    //     } else {
-    //         toast.error("Hiện sản phẩm thất bại!")
-    //     }
-    // }
 
     let handleLoadMore = async () => {
         if (isLoadingMore || dataProduct.length >= totalCount) return;
-        
+
         setIsLoadingMore(true);
         try {
             await loadProduct(keyword, false);
@@ -276,7 +255,7 @@ const ManageProduct = () => {
                 </select>
 
                 <div className="action-buttons">
-                    <button 
+                    <button
                         className="btn-add-product"
                         onClick={() => setIsAddModalOpen(true)}
                     >
@@ -294,7 +273,7 @@ const ManageProduct = () => {
                         const currentPrice = getProductPrice(item)
                         const oldPrice = getOldPrice(item)
                         const hasDiscount = oldPrice > currentPrice
-                        
+
                         return (
                             <div key={index} className="product-card">
                                 <div className="product-content">
@@ -306,7 +285,7 @@ const ManageProduct = () => {
                                                 <div className="no-image">No Image</div>
                                             )}
                                         </div>
-                                        
+
                                         <div className="product-info">
                                             <div className="product-header">
                                                 <div className="product-name-sku">
@@ -326,19 +305,19 @@ const ManageProduct = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <div className="product-updated">
                                         Cập nhật: {moment(item.updatedAt).format('HH:mm, DD/M/YYYY')}
                                     </div>
-                                    
+
                                     <div className="product-description">
                                         {item.description ? (
-                                            item.description.length > 100 ? 
-                                                item.description.substring(0, 100) + '...' : 
+                                            item.description.length > 100 ?
+                                                item.description.substring(0, 100) + '...' :
                                                 item.description
                                         ) : 'Không có mô tả'}
                                     </div>
-                                    
+
                                     <div className="product-price-category">
                                         <div className="product-price">
                                             <span className="current-price">{formatter(currentPrice)}</span>
@@ -355,9 +334,9 @@ const ManageProduct = () => {
                                             )}
                                         </div>
                                     </div>
-                                    
+
                                     <div className="product-actions">
-                                        <button 
+                                        <button
                                             className="btn-edit"
                                             onClick={() => {
                                                 setSelectedProduct(item);
@@ -367,8 +346,8 @@ const ManageProduct = () => {
                                             <i className="fas fa-pencil-alt"></i>
                                             Chỉnh sửa
                                         </button>
-                                        <button 
-                                            className="btn-view" 
+                                        <button
+                                            className="btn-view"
                                             onClick={() => {
                                                 setSelectedProduct(item);
                                                 setIsDetailModalOpen(true);
@@ -389,7 +368,7 @@ const ManageProduct = () => {
             {/* Load More Button */}
             {totalCount > dataProduct.length && (
                 <div className="load-more-container" style={{ textAlign: 'center', marginTop: '30px', marginBottom: '30px' }}>
-                    <button 
+                    <button
                         className="btn-load-more"
                         onClick={handleLoadMore}
                         disabled={isLoadingMore}

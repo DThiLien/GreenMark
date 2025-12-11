@@ -1,334 +1,576 @@
-import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useHistory, useParams } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { getDetailOrder, updateStatusOrderService } from '../../../services/userService';
-import './../../Order/OrderHomePage.scss';
-import { toast } from 'react-toastify';
-import storeVoucherLogo from '../../../../src/resources/img/storeVoucher.png'
-import ShopCartItem from '../../../component/ShopCart/ShopCartItem';
-import CommonUtils from '../../../utils/CommonUtils';
-import Lightbox from 'react-image-lightbox';
-import 'react-image-lightbox/style.css';
-function DetailOrder(props) {
-    const { id } = useParams();
-    const [DataOrder, setDataOrder] = useState({});
-    const [imgPreview, setimgPreview] = useState('')
-    const [isOpen, setisOpen] = useState(false)
-    let price = 0;
-    const [priceShip, setpriceShip] = useState(0)
-    useEffect(() => {
-        loadDataOrder()
-    }, [])
-    let openPreviewImage = (url) => {
-        setimgPreview(url);
-        setisOpen(true);
+import React, { useEffect, useState, useMemo, useCallback, memo } from "react";
+import {
+  getDetailOrder,
+  updateStatusOrderService,
+} from "../../../services/userService";
+import { toast } from "react-toastify";
+import Lightbox from "react-image-lightbox";
+import "react-image-lightbox/style.css";
+import "./DetailOrder.scss";
+
+// =================================================================
+// 1. CẤU HÌNH & HÀM TIỆN ÍCH
+// =================================================================
+
+const STATUS_MAP = {
+  PENDING: { value: "Chờ xác nhận", index: 1, class: "status-cho-xac-nhan" },
+  CONFIRMED: { value: "Đã xác nhận", index: 2, class: "status-da-xac-nhan" },
+  SHIPPING: {
+    value: "Đang vận chuyển",
+    index: 3,
+    class: "status-dang-van-chuyen",
+  },
+  COMPLETED: { value: "Hoàn thành", index: 4, class: "status-hoan-thanh" },
+  PAID: { value: "Đã thanh toán", index: 1, class: "status-da-thanh-toan" },
+  CANCELLED: {
+    value: "Đã hủy",
+    index: 0,
+    isFinal: true,
+    class: "status-da-huy",
+  },
+  REJECTED: {
+    value: "Từ chối",
+    index: 0,
+    isFinal: true,
+    class: "status-da-tu-choi",
+  },
+};
+
+const formatter = (value) => {
+  if (value === undefined || value === null) return "0 ₫";
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(value);
+};
+
+const formatDate = (value) => {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return isNaN(date.getTime())
+    ? "N/A"
+    : date.toLocaleDateString("vi-VN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+};
+
+// --- HÀM CHUẨN HÓA ẢNH (Không thay đổi) ---
+const normalizeImage = (image) => {
+  if (!image) return "";
+
+  // Trường hợp 1: Chuỗi (Base64 hoặc URL)
+  if (typeof image === "string") {
+    // Nếu là URL http hoặc đã có prefix data:image...
+    if (image.startsWith("data:") || image.startsWith("http")) return image;
+    // Nếu là chuỗi base64 thô -> thêm prefix
+    return `data:image/jpeg;base64,${image}`;
+  }
+
+  // Trường hợp 2: Buffer/Binary data
+  if (typeof image === "object" && image.data) {
+    try {
+      const arr = image.data;
+      const bytes = new Uint8Array(arr);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(
+          null,
+          bytes.subarray(i, i + chunkSize)
+        );
+      }
+      return "data:image/jpeg;base64," + window.btoa(binary);
+    } catch (err) {
+      console.error("Error converting image buffer:", err);
+      return "";
     }
-    let loadDataOrder = () => {
-        if (id) {
-            let fetchOrder = async () => {
-                let order = await getDetailOrder(id)
-                if (order && order.errCode == 0) {
-                    setDataOrder(order.data)
-                    setpriceShip(order.data.typeShipData.price)
-                }
-            }
-            fetchOrder()
+  }
 
+  return "";
+};
 
-        }
-    }
-    let totalPriceDiscount = (price, discount) => {
-        try {
-            if (discount.typeVoucherOfVoucherData.typeVoucher === "percent") {
+// Placeholder images
+const PLACEHOLDER_PRODUCT_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' fill='%23f3f4f6'/%3E%3Cpath d='M30 20L25 25H20V35H25L30 40L35 35H40V25H35L30 20ZM30 22.83L33.17 26H38V34H33.17L30 37.17L26.83 34H22V26H26.83L30 22.83ZM28 28V32H32V28H28Z' fill='%239ca3af'/%3E%3C/svg%3E";
+// const PLACEHOLDER_AVATAR_IMAGE = "..."; // Không cần dùng nếu dùng placeholder icon
 
-                if (((price * discount.typeVoucherOfVoucherData.value) / 100) > discount.typeVoucherOfVoucherData.maxValue) {
+// =================================================================
+// 2. COMPONENT TIMELINE
+// =================================================================
 
-                    return price - discount.typeVoucherOfVoucherData.maxValue
-                } else {
-                    return price - ((price * discount.typeVoucherOfVoucherData.value) / 100)
-                }
-            } else {
-                return price - discount.typeVoucherOfVoucherData.maxValue
-            }
-        } catch (error) {
+const OrderTimeline = memo(({ currentStatusId, isOnlinePayment }) => {
+  const steps = [
+    { id: "PENDING", name: "Chờ xác nhận" },
+    { id: "CONFIRMED", name: "Đã xác nhận" },
+    { id: "SHIPPING", name: "Đang vận chuyển" },
+    { id: "COMPLETED", name: "Hoàn thành" },
+  ];
 
-        }
+  let activeStatus = currentStatusId;
+  // Điều chỉnh trạng thái cho thanh toán online
+  if (isOnlinePayment && currentStatusId === "PAID") {
+    activeStatus = "PENDING";
+  }
 
+  const currentStepIndex = STATUS_MAP[activeStatus]?.index || 1;
+  const isFailedStatus = ["CANCELLED", "REJECTED"].includes(currentStatusId);
 
-    }
-    let handleAcceptOrder = async () => {
-        let res = await updateStatusOrderService({
-            id: DataOrder.id,
-            statusId: 'S4'
-        })
-        if (res && res.errCode == 0) {
-            toast.success("Xác nhận đơn hàng thành công")
-            loadDataOrder()
-        }
-    }
-    let handleSendProduct = async () => {
-        let res = await updateStatusOrderService({
-            id: DataOrder.id,
-            statusId: 'S5'
-        })
-        if (res && res.errCode == 0) {
-            toast.success("Xác nhận gửi hàng thành công")
-            loadDataOrder()
-        }
-    }
-    let handleSuccessShip = async () => {
-        let res = await updateStatusOrderService({
-            id: DataOrder.id,
-            statusId: 'S6'
-        })
-        if (res && res.errCode == 0) {
-            toast.success("Đã giao hàng thành công")
-            loadDataOrder()
-        }
-    }
-    let handleCancelOrder = async (data) => {
-        let res = await updateStatusOrderService({
-            id: DataOrder.id,
-            statusId: 'S7',
-            dataOrder: data
-        })
-        if (res && res.errCode == 0) {
-            toast.success("Hủy đơn hàng thành công")
-            loadDataOrder()
-        }
-    }
-    return (
+  return (
+    <div className="order-timeline">
+      {steps.map((step, index) => {
+        const stepIndex = STATUS_MAP[step.id]?.index || 0;
+        const isCompleted = !isFailedStatus && stepIndex <= currentStepIndex;
+        const isActive = !isFailedStatus && activeStatus === step.id;
 
-
-        <>
-
-
-            <div className="wrap-order">
-                <div className="wrap-heading-order">
-                    <NavLink to="/" className="navbar-brand logo_h">
-                        <img src="/resources/img/logo7.png" alt="" />
-                    </NavLink>
-                    <span>Chi tiết đơn hàng</span>
-                </div>
-                <div className="wrap-address-order">
-                    <div className="border-top-address-order"></div>
-                    <div className="wrap-content-address">
-                        <div className="content-up">
-                            <div className="content-left">
-                                <i className="fas fa-map-marker-alt"></i>
-                                <span>Địa Chỉ Nhận Hàng</span>
-                            </div>
-
-
-                        </div>
-                        <div className="content-down">
-                            {DataOrder && DataOrder.addressUser &&
-                                <>
-                                    <div className="content-left">
-
-                                        <span>{DataOrder.addressUser.shipName} ({DataOrder.addressUser.shipPhonenumber})</span>
-
-
-                                    </div>
-                                    <div className="content-center">
-                                        <span>
-
-                                            {DataOrder.addressUser.shipAdress}
-                                        </span>
-                                    </div>
-                                </>
-                            }
-                        </div>
-
-
-                    </div>
-                </div>
-                <div className="wrap-order-item">
-                    <section className="cart_area">
-                        <div className="container">
-                            <div className="cart_inner">
-                                <div className="table-responsive">
-                                    <table className="table">
-                                        <thead>
-                                            <tr>
-
-                                                <th scope="col">Sản phẩm</th>
-                                                <th scope="col">Giá</th>
-                                                <th style={{ textAlign: 'center' }} scope="col">Số lượng</th>
-                                                <th style={{ textAlign: 'center' }} scope="col">Tổng tiền</th>
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-
-
-                                            {DataOrder.orderDetail && DataOrder.orderDetail.length > 0 &&
-                                                DataOrder.orderDetail.map((item, index) => {
-                                                    price += item.quantity * item.productDetail.discountPrice
-
-                                                    let name = `${item.product.name} - ${item.productDetail.nameDetail} - ${item.productDetailSize.sizeData.value}`
-                                                    return (
-                                                        <ShopCartItem isOrder={true} id={item.id} productdetailsizeId={item.productDetailSize.id} key={index} name={name} price={item.productDetail.discountPrice} quantity={item.quantity} image={item.productImage[0].image} />
-                                                    )
-                                                })
-
-                                            }
-
-
-                                        </tbody>
-                                    </table>
-
-                                </div>
-                            </div>
-                            <div className="box-shipping">
-
-
-                                <h6>
-                                    Đơn vị vận chuyển
-                                </h6>
-                                <div>
-                                    {
-                                        DataOrder && DataOrder.typeShipData &&
-                                        <label className="form-check-label">{DataOrder.typeShipData.type} - {CommonUtils.formatter.format(DataOrder.typeShipData.price)} </label>
-                                    }
-
-                                </div>
-                            </div>
-                            <div className="box-shopcart-bottom">
-                                <div className="content-left">
-                                    <div className="wrap-voucher">
-                                        <img width="20px" height="20px" style={{ marginLeft: "-3px" }} src={storeVoucherLogo}></img>
-                                        <span className="name-easier">Easier voucher</span>
-
-
-                                        <span className="choose-voucher">Mã voucher: {DataOrder && DataOrder.voucherData && DataOrder.voucherData.codeVoucher}</span>
-
-
-                                    </div>
-                                    <div className="wrap-note">
-                                        <span>Lời Nhắn:</span>
-                                        <input value={DataOrder.note} type="text" placeholder="Lưu ý cho Người bán..." />
-                                    </div>
-                                </div>
-
-
-                                <div className="content-right">
-                                    <div className="wrap-price">
-                                        <span className="text-total">Tổng thanh toán {DataOrder && DataOrder.orderDetail && DataOrder.orderDetail.length} sản phẩm: </span>
-                                        <span className="text-price">{DataOrder && DataOrder.voucherData && DataOrder.voucherId ? CommonUtils.formatter.format(totalPriceDiscount(price, DataOrder.voucherData) + priceShip) : CommonUtils.formatter.format(price + (+priceShip))}</span>
-                                    </div>
-
-
-                                </div>
-
-
-
-                            </div>
-
-                        </div>
-
-
-                    </section>
-                </div>
-                <div className="wrap-payment">
-                    <div className="content-top" style={{ display: 'flex', gap: '10px' }}>
-                        <span>Phương Thức Thanh Toán</span>
-                        <div className='box-type-payment active'>{DataOrder.isPaymentOnlien == 0 ? 'Thanh toán tiền mặt' : 'Thanh toán onlien'}</div>
-
-                    </div>
-                    <div className="content-top" style={{ display: 'flex', gap: '10px' }}>
-                        <span>Trạng Thái Đơn Hàng</span>
-                        <div className='box-type-payment active'>
-                            {DataOrder.isPaymentOnlien == 1 
-                                ? 'Đã thanh toán' 
-                                : (DataOrder.statusOrderData && DataOrder.statusOrderData.value) || 'Chờ xác nhận'}
-                        </div>
-
-                    </div>
-                    <div className="content-top" style={{ display: 'flex', gap: '10px' }}>
-                        <span>Hình ảnh giao hàng</span>
-                        <div onClick={() => openPreviewImage(DataOrder.image)} className="box-img-preview" style={{ backgroundImage: `url(${DataOrder.image})`, width: '200px', height: '200px', borderRadius: "10px" }}></div>
-
-                    </div>
-                    <div className="content-bottom">
-                        {DataOrder && DataOrder.addressUser &&
-                            <div className="wrap-bottom">
-                                <div className="box-flex">
-                                    <div className="head">Tên khách hàng</div>
-                                    <div >{DataOrder.addressUser.shipName}</div>
-                                </div>
-                                <div className="box-flex">
-                                    <div className="head">Số điện thoại</div>
-                                    <div >{DataOrder.addressUser.shipPhonenumber}</div>
-                                </div>
-                                <div className="box-flex">
-                                    <div className="head">Địa chỉ email</div>
-                                    <div >{DataOrder.addressUser.shipEmail}</div>
-                                </div>
-
-
-
-
-                            </div>
-                        }
-
-                        <div className="wrap-bottom">
-                            <div className="box-flex">
-                                <div className="head">Tổng tiền hàng</div>
-                                <div >{CommonUtils.formatter.format(price)}</div>
-                            </div>
-                            <div className="box-flex">
-                                <div className="head">Tổng giảm giá</div>
-                                <div >{DataOrder && DataOrder.voucherData && DataOrder.voucherId ? CommonUtils.formatter.format(price - totalPriceDiscount(price, DataOrder.voucherData)) : CommonUtils.formatter.format(0)}</div>
-                            </div>
-                            <div className="box-flex">
-                                <div className="head">Phí vận chuyển</div>
-                                <div >{CommonUtils.formatter.format(priceShip)}</div>
-                            </div>
-
-                            <div className="box-flex">
-                                <div className="head">Tổng thanh toán:</div>
-                                <div className="money">{DataOrder && DataOrder.voucherData && DataOrder.voucherId ? CommonUtils.formatter.format(totalPriceDiscount(price, DataOrder.voucherData) + priceShip) : CommonUtils.formatter.format(price + (+priceShip))}</div>
-                            </div>
-                            <div className="box-flex">
-                                {DataOrder && DataOrder.statusId == 'S3' &&
-
-                                    <a onClick={() => handleAcceptOrder()} className="main_btn">Xác nhận đơn</a>
-
-
-
-                                }
-                                {DataOrder && DataOrder.statusId == 'S4' &&
-                                    <a onClick={() => handleSendProduct()} className="main_btn">Gửi hàng</a>
-                                }
-                                {DataOrder && DataOrder.statusId == 'S5' &&
-                                    <a onClick={() => handleSuccessShip()} className="main_btn">Đã giao hàng</a>
-                                }
-                            </div>
-                            {(DataOrder && DataOrder.statusId == 'S3' && DataOrder.isPaymentOnlien == 0)
-                                &&
-                                <a onClick={() => handleCancelOrder(DataOrder)} style={{ marginLeft: '30px', background: '#cd2b14', border: '1px solid #cd2b14', width: '213px' }} className="main_btn">Hủy đơn</a>
-                            }
-
-
-                        </div>
-                    </div>
-                </div>
-
+        return (
+          <div
+            key={step.id}
+            className={`timeline-step ${isCompleted ? "completed" : ""} ${
+              isActive ? "active" : ""
+            }`}
+          >
+            <div className="step-icon">
+              {isCompleted && !isActive ? (
+                <i className="fas fa-check"></i>
+              ) : (
+                index + 1
+              )}
             </div>
-            <div style={{ width: '100%', height: '100px', backgroundColor: '#f5f5f5' }}></div>
+            <div className="step-label">
+              {isOnlinePayment &&
+              step.id === "PENDING" &&
+              currentStatusId === "PAID"
+                ? "Đã thanh toán"
+                : step.name}
+            </div>
+            {index < steps.length - 1 && <div className="step-line"></div>}
+          </div>
+        );
+      })}
 
-            {
-                isOpen === true &&
-                <Lightbox mainSrc={imgPreview}
-                    onCloseRequest={() => setisOpen(false)}
+      {isFailedStatus && (
+        <div className={`timeline-step active completed failed`}>
+          <div className="step-icon">
+            <i className="fas fa-times"></i>
+          </div>
+          <div className="step-label">{STATUS_MAP[currentStatusId]?.value}</div>
+        </div>
+      )}
+    </div>
+  );
+});
+
+// =================================================================
+// 3. MAIN COMPONENT: DetailOrder
+// =================================================================
+
+function DetailOrder({ isOpen, orderId, onClose }) {
+  const [DataOrder, setDataOrder] = useState({});
+  const [imgPreview, setimgPreview] = useState("");
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    if (DataOrder && DataOrder.orderDetail) {
+      console.log(
+        "DetailOrder - orderDetail sample:",
+        DataOrder.orderDetail.slice(0, 5)
+      );
+    }
+  }, [DataOrder]);
+
+  const loadDataOrder = useCallback(async () => {
+    if (!orderId) return;
+    try {
+      const res = await getDetailOrder(orderId);
+      if (res && res.errCode === 0 && res.data) {
+        setDataOrder(res.data);
+      } else {
+        toast.error("Không tìm thấy chi tiết đơn hàng");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Lỗi tải dữ liệu");
+    }
+  }, [orderId]);
+
+  useEffect(() => {
+    if (isOpen) {
+      loadDataOrder();
+    } else {
+      setDataOrder({});
+    }
+  }, [isOpen, loadDataOrder]);
+
+  // --- LOGIC TÍNH TOÁN (Không thay đổi) ---
+  const { subTotal, totalDiscount, finalTotal } = useMemo(() => {
+    const list = DataOrder.orderDetail || [];
+    const subT = list.reduce((acc, item) => {
+      // Ưu tiên realPrice, sau đó đến price trong item, rồi mới đến price từ product
+      const price = item.realPrice || item.price || item.product?.price || 0;
+      return acc + price * (item.quantity || 0);
+    }, 0);
+
+    let discount = DataOrder.voucherData?.amount || DataOrder.voucher || 0;
+    const shipFee = DataOrder.shippingFee || 0;
+    const final = Math.max(0, subT + shipFee - discount);
+
+    return { subTotal: subT, totalDiscount: discount, finalTotal: final };
+  }, [DataOrder]);
+
+  // --- LOGIC TRẠNG THÁI & KHÁCH HÀNG (Không thay đổi) ---
+  let currentStatusId =
+    DataOrder.statusId ||
+    DataOrder.orderstatus ||
+    DataOrder.OrderStatus ||
+    "PENDING";
+
+  const customerName =
+    DataOrder.addressUser?.shipName ||
+    (DataOrder.userData
+      ? `${DataOrder.userData.lastName} ${DataOrder.userData.firstName}`
+      : "Khách lẻ");
+
+  const isOnline = DataOrder.isPaymentOnlien === 1;
+  if (isOnline && currentStatusId === "PENDING") {
+    currentStatusId = "PAID";
+  }
+
+  // --- HÀM CẬP NHẬT TRẠNG THÁI ---
+  const handleUpdateStatus = async (newStatus, successMsg) => {
+    if (
+      !window.confirm(
+        `Xác nhận chuyển trạng thái: ${STATUS_MAP[newStatus]?.value}?`
+      )
+    )
+      return;
+
+    try {
+      const res = await updateStatusOrderService({
+        id: DataOrder.id,
+        statusId: newStatus,
+      });
+      if (res && res.errCode === 0) {
+        toast.success(successMsg);
+        loadDataOrder();
+      } else {
+        toast.error(res.errMessage || "Cập nhật thất bại");
+      }
+    } catch (error) {
+      toast.error("Lỗi hệ thống");
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay">
+      <div className="detail-order-modal">
+        {/* HEADER */}
+        <div className="modal-header">
+          <div className="order-title">Chi tiết đơn hàng #{DataOrder.id}</div>
+          <button className="btn-close" onClick={onClose}>
+            <i className="fas fa-times"></i>
+          </button>
+        </div>
+
+        {/* BODY */}
+        <div className="modal-body-content">
+          <div className="order-status-header">
+            Trạng thái:
+            <span
+              className={`status-badge ${
+                STATUS_MAP[currentStatusId]?.class || "status-default"
+              }`}
+            >
+              {STATUS_MAP[currentStatusId]?.value || currentStatusId}
+            </span>
+            {isOnline && (
+              <span
+                className="status-badge status-da-thanh-toan"
+                style={{ marginLeft: 10 }}
+              >
+                Thanh toán Online
+              </span>
+            )}
+          </div>
+
+          <div className="order-content-layout">
+            {/* CỘT TRÁI */}
+            <div className="order-content-layout-left">
+              <div className="section-box product-list-box">
+                <h3 className="section-title">Danh sách sản phẩm</h3>
+                <table className="product-table">
+                  <thead>
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>Phân loại</th>
+                      <th>Đơn giá</th>
+                      <th>SL</th>
+                      <th>Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(DataOrder.orderDetail || []).map((item, index) => {
+                      // =========================================================
+                      // *** ĐIỂM CHỈNH SỬA QUAN TRỌNG: Tối ưu hóa việc lấy dữ liệu ***
+                      // =========================================================
+
+                      // 1. Lấy Tên sản phẩm - Ưu tiên productName từ backend, nếu không có thì lấy từ product object liên quan.
+                      const name =
+                        item.productName ||
+                        item.product?.name ||
+                        item.productId?.products?.name || // Thử lấy từ productId.products
+                        item.products?.name || // Trường hợp cấu trúc DB cũ
+                        item.productDetail?.nameDetail ||
+                        "Sản phẩm không rõ";
+
+                      // 2. Lấy Giá - Ưu tiên realPrice/price trực tiếp, sau đó đến product object
+                      const price =
+                        item.realPrice ||
+                        item.price ||
+                        item.productId?.products?.price || // Thử từ productId.products
+                        item.product?.price ||
+                        0;
+
+                      // 3. Lấy Hình ảnh - Ưu tiên displayImage, sau đó đến product object, sau đó là product image array
+                      const rawImg =
+                        item.displayImage ||
+                        item.productId?.products?.image || // Thử từ productId.products
+                        item.product?.image ||
+                        item.products?.image ||
+                        item.image ||
+                        item.productImage?.[0]?.image || // Lấy ảnh đầu tiên nếu là array
+                        item.productImage;
+
+                      const imgUrl = normalizeImage(rawImg);
+
+                      // 4. Phân loại (Size)
+                      const sizeName =
+                        item.productDetailSize?.sizeData?.value || "Tiêu chuẩn";
+
+                      return (
+                        <tr key={index}>
+                          <td>
+                            <div className="product-item-cell">
+                              <img
+                                src={imgUrl || PLACEHOLDER_PRODUCT_IMAGE}
+                                alt={name}
+                                className="product-thumb"
+                                onClick={() => {
+                                  if (imgUrl) {
+                                    setimgPreview(imgUrl);
+                                    setIsLightboxOpen(true);
+                                  }
+                                }}
+                                onError={(e) => {
+                                  // Xử lý khi ảnh lỗi, dùng placeholder
+                                  if (
+                                    e.target.src !== PLACEHOLDER_PRODUCT_IMAGE
+                                  ) {
+                                    e.target.src = PLACEHOLDER_PRODUCT_IMAGE;
+                                  }
+                                }}
+                              />
+                              <div className="product-text">
+                                <span className="p-name" title={name}>
+                                  {name}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="badge-size">{sizeName}</span>
+                          </td>
+                          <td className="text-right">{formatter(price)}</td>
+                          <td className="text-right">{item.quantity}</td>
+                          <td className="text-bold text-right">
+                            {formatter(price * (item.quantity || 0))}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="section-box price-summary-box">
+                <div className="price-row">
+                  <span>Tổng tiền hàng:</span>
+                  <span className="value">{formatter(subTotal)}</span>
+                </div>
+                <div className="price-row">
+                  <span>Phí vận chuyển:</span>
+                  <span className="value">
+                    {formatter(DataOrder.shippingFee || 0)}
+                  </span>
+                </div>
+                <div className="price-row">
+                  <span>Voucher:</span>
+                  <span className="value discount">
+                    - {formatter(totalDiscount)}
+                  </span>
+                </div>
+                <div className="price-row total-final">
+                  <span>Tổng thanh toán:</span>
+                  <span className="value final-total">
+                    {formatter(finalTotal)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="order-footer-section">
+                <h3 className="section-title">Tiến trình xử lý</h3>
+                <OrderTimeline
+                  currentStatusId={currentStatusId}
+                  isOnlinePayment={isOnline}
                 />
-            }
 
+                <div className="action-buttons-group">
+                  {(currentStatusId === "PENDING" ||
+                    currentStatusId === "PAID") && (
+                    <>
+                      <button
+                        className="btn-action btn-reject"
+                        onClick={() =>
+                          handleUpdateStatus("REJECTED", "Đã từ chối đơn hàng")
+                        }
+                      >
+                        <i className="fas fa-times"></i> Từ chối
+                      </button>
+                      <button
+                        className="btn-action btn-approve"
+                        onClick={() =>
+                          handleUpdateStatus("CONFIRMED", "Đã duyệt đơn hàng")
+                        }
+                      >
+                        <i className="fas fa-check"></i> Duyệt đơn
+                      </button>
+                    </>
+                  )}
 
-        </>
+                  {currentStatusId === "CONFIRMED" && (
+                    <button
+                      className="btn-action btn-send"
+                      onClick={() =>
+                        handleUpdateStatus("SHIPPING", "Đã giao hàng")
+                      }
+                    >
+                      <i className="fas fa-truck"></i> Gửi hàng
+                    </button>
+                  )}
 
-    );
+                  {currentStatusId === "SHIPPING" && (
+                    <button
+                      className="btn-action btn-complete"
+                      onClick={() =>
+                        handleUpdateStatus("COMPLETED", "Đơn hàng hoàn tất")
+                      }
+                    >
+                      <i className="fas fa-box-open"></i> Hoàn thành
+                    </button>
+                  )}
+
+                  {STATUS_MAP[currentStatusId]?.isFinal && (
+                    <span className="final-status-text">
+                      Đơn hàng đã kết thúc ({STATUS_MAP[currentStatusId]?.value}
+                      )
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* CỘT PHẢI */}
+            <div className="order-content-layout-right">
+              <div className="section-box customer-info-box">
+                <h3 className="section-title">Người đặt hàng</h3>
+                <div className="customer-detail-avatar">
+                  {/* Lấy và chuẩn hóa Avatar */}
+                  {normalizeImage(DataOrder.userData?.image) ? (
+                    <>
+                      <img
+                        src={normalizeImage(DataOrder.userData?.image)}
+                        alt="Avatar khách hàng"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                          const placeholder = e.target.nextElementSibling;
+                          if (placeholder) {
+                            placeholder.style.display = "flex";
+                          }
+                        }}
+                      />
+                      <div
+                        className="avatar-placeholder"
+                        style={{ display: "none" }}
+                      >
+                        <i className="fas fa-user"></i>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="avatar-placeholder">
+                      <i className="fas fa-user"></i>
+                    </div>
+                  )}
+                </div>
+                <p>
+                  <strong>Họ tên:</strong> {customerName}
+                </p>
+                <p>
+                  <strong>Email:</strong> {DataOrder.userData?.email || "N/A"}
+                </p>
+                <p>
+                  <strong>SĐT:</strong>{" "}
+                  {DataOrder.userData?.phonenumber || "N/A"}
+                </p>
+              </div>
+
+              <div className="section-box shipping-info-box">
+                <h3 className="section-title">Thông tin giao hàng</h3>
+                <p>
+                  <strong>Người nhận:</strong> {DataOrder.addressUser?.shipName}
+                </p>
+                <p>
+                  <strong>SĐT nhận:</strong>{" "}
+                  {DataOrder.addressUser?.shipPhonenumber}
+                </p>
+                <p>
+                  <strong>Địa chỉ:</strong>{" "}
+                  {DataOrder.addressUser?.shipAddress ||
+                    DataOrder.addressUser?.shipAdress}
+                </p>
+                <hr
+                  style={{ borderTop: "1px dashed #eee", margin: "10px 0" }}
+                />
+                <p>
+                  <strong>Ngày đặt:</strong> {formatDate(DataOrder.createdAt)}
+                </p>
+                <p>
+                  <strong>PTTT:</strong>{" "}
+                  {DataOrder.isPaymentOnlien === 1
+                    ? "Thanh toán Online"
+                    : "Thanh toán khi nhận hàng (COD)"}
+                </p>
+                <p>
+                  <strong>Ghi chú:</strong> {DataOrder.note || "Không có"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {isLightboxOpen && (
+          <Lightbox
+            mainSrc={imgPreview}
+            onCloseRequest={() => setIsLightboxOpen(false)}
+          />
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default DetailOrder;

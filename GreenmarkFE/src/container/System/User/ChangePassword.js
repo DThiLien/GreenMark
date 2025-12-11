@@ -4,15 +4,29 @@ import './ChangePassword.scss';
 import { handleChangePassword } from '../../../services/userService';
 import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
+import { FaRegSave } from "react-icons/fa";
+
 const ChangePassword = () => {
     const { id } = useParams()
     const [inputValues, setInputValues] = useState({
         newpassword: '', confirmpassword: '', oldpassword: ''
     });
+    const [showPassword, setShowPassword] = useState({
+        oldpassword: false,
+        newpassword: false,
+        confirmpassword: false
+    });
+
+    const togglePasswordVisibility = (field) => {
+        setShowPassword(prev => ({
+            ...prev,
+            [field]: !prev[field]
+        }));
+    };
+
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });
-
     };
     let handleSavePassword = async () => {
         if (!inputValues.newpassword || !inputValues.confirmpassword || !inputValues.oldpassword) {
@@ -38,13 +52,14 @@ const ChangePassword = () => {
     return (
         <div className="container">
             <div className="container-fluid px-4">
-                <h4 className="mt-4">Thay đổi thông tin tài khoản</h4>
-
-
                 <div className="card mb-4">
                     <div className="card-header">
-                        <i className="fas fa-table me-1" />
-                        Đổi mật khẩu
+                        <p>Vui lòng không cung cấp mật khẩu tài khoản cho bất kỳ ai.</p>
+                        <p>Mật khẩu mới phải có ít nhất 8 ký tự bao gồm:</p>
+                        <li>Ít nhất 8 ký tự</li>
+                        <li>Ít nhất 1 chữ hoa</li>
+                        <li>Ít nhất 1 số</li>
+                        <li>Ít nhất 1 ký tự đặc biệt</li>
                     </div>
                     <div className="card-body">
                         <form>
@@ -63,7 +78,8 @@ const ChangePassword = () => {
                                 <input type="password" value={inputValues.confirmpassword} name="confirmpassword" onChange={(event) => handleOnChange(event)} className="form-control" id="exampleInputPassword1" />
                             </div>
 
-                            <button onClick={() => handleSavePassword()} type="button" className="btn btn-primary ml-3">Lưu thông tin</button>
+                            <button onClick={() => handleSavePassword()} type="button" className="main_btn">
+                                <FaRegSave className="icon_save" /> Lưu thay đổi</button>
                         </form>
                     </div>
                 </div>

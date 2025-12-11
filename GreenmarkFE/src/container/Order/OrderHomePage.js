@@ -1,24 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { Link, NavLink, useHistory, useParams } from "react-router-dom";
+import { useHistory, useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
   getAllAddressUserByUserIdService,
   createNewAddressUserrService,
   createNewOrderService,
-  paymentOrderService,
-  getExchangeRate,
   deleteAddressUserService,
   editAddressUserService,
 } from "../../services/userService";
 import "./OrderHomePage.scss";
-import AddressUsersModal from "../ShopCart/AdressUserModal";
 import { getItemCartStart } from "../../action/ShopCartAction";
 import { toast } from "react-toastify";
-import storeVoucherLogo from "../../../src/resources/img/storeVoucher.png";
+// EXCHANGE_RATES not needed for VNPAY flow (send VND amount)
 import ShopCartItem from "../../component/ShopCart/ShopCartItem";
 import VoucherModal from "../ShopCart/VoucherModal";
 import CommonUtils from "../../utils/CommonUtils";
-import { EXCHANGE_RATES } from "../../utils/constant";
+import AddressUsersModal from "../ShopCart/AdressUserModal";
 import { FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import { Modal, ModalBody, ModalFooter } from "reactstrap";
 function OrderHomePage(props) {
@@ -27,7 +24,7 @@ function OrderHomePage(props) {
   const { userId } = useParams();
   let history = useHistory();
   const [addressUserId, setaddressUserId] = useState("");
-  const [ratesData, setratesData] = useState([]);
+
   let price = 0;
   let total = 0;
   const [stt, setstt] = useState(0);
@@ -39,7 +36,6 @@ function OrderHomePage(props) {
     useState(false);
   const [isOpenModal, setisOpenModal] = useState(false);
   const [activeTypePayment, setactiveTypePayment] = useState(1);
-  const [activeTypeOnlPayment, setactiveTypeOnlPayment] = useState(1);
   const [note, setnote] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [deliveryTimeFrom, setDeliveryTimeFrom] = useState("");
@@ -91,7 +87,6 @@ function OrderHomePage(props) {
       await loadDataAddress(userId);
     };
     fetchDataAddress();
-    fetchExchangeRate();
   }, []);
 
   // Tính toán thời gian giao hàng mặc định
@@ -244,16 +239,7 @@ function OrderHomePage(props) {
       return price - discount.voucherData.typeVoucherOfVoucherData.maxValue;
     }
   };
-  let fetchExchangeRate = async () => {
-    try {
-      let res = await getExchangeRate();
-      if (res) setratesData(res);
-    } catch (error) {
-      // Silently fail - exchange rate is not critical for order page
-      console.warn("Failed to fetch exchange rate:", error.message);
-      setratesData(null);
-    }
-  };
+
   let handleSaveOrder = async () => {
     let result = [];
     // Chỉ lấy các sản phẩm được chọn
@@ -274,7 +260,6 @@ function OrderHomePage(props) {
         orderdate: Date.now(),
         addressUserId: addressUserId,
         isPaymentOnlien: activeTypePayment === 1 ? 1 : 0,
-        typeShipId: null,
         voucherId: dataVoucher.voucherId,
         note: note,
         userId: userId,
@@ -295,67 +280,41 @@ function OrderHomePage(props) {
         toast.error(res.errMessage);
       }
     } else {
+      // Online payment via VNPAY only
+      // Use selectedPrice if available (fallback to price)
+      const basePrice =
+        typeof selectedPrice !== "undefined" && selectedPrice !== null
+          ? selectedPrice
+          : price;
       total =
         dataVoucher && dataVoucher.voucherData
-          ? totalPriceDiscount(price, dataVoucher)
-          : price;
-      total = parseFloat((total / EXCHANGE_RATES.USD).toFixed(2));
-      if (activeTypeOnlPayment === 1) {
-        let res = await paymentOrderService({
-          total: total,
-          result: result,
-        });
-        if (res && res.errCode == 0) {
-          localStorage.setItem(
-            "orderData",
-            JSON.stringify({
-              orderdate: Date.now(),
-              addressUserId: addressUserId,
-              isPaymentOnlien: activeTypePayment === 1 ? 1 : 0,
-              typeShipId: null,
-              voucherId: dataVoucher.voucherId,
-              note: note,
-              userId: userId,
-              arrDataShopCart: result,
-              total: total,
-              deliveryDate: deliveryDate,
-              deliveryTimeFrom: deliveryTimeFrom,
-              deliveryTimeTo: deliveryTimeTo,
-            })
-          );
-          // Xóa selectedItems khỏi localStorage
-          localStorage.removeItem("selectedCartItems");
-          window.location.href = res.link;
-        }
-      } else {
-        history.push({
-          pathname: "/payment/vnpay",
-          orderData: {
-            orderdate: Date.now(),
-            addressUserId: addressUserId,
-            isPaymentOnlien: activeTypePayment === 1 ? 1 : 0,
-            typeShipId: null,
-            voucherId: dataVoucher.voucherId,
-            note: note,
-            userId: userId,
-            arrDataShopCart: result,
-            total:
-              dataVoucher && dataVoucher.voucherData
-                ? totalPriceDiscount(price, dataVoucher)
-                : price,
-            deliveryDate: deliveryDate,
-            deliveryTimeFrom: deliveryTimeFrom,
-            deliveryTimeTo: deliveryTimeTo,
-          },
-        });
-      }
+          ? totalPriceDiscount(basePrice, dataVoucher)
+          : basePrice;
+      // Send amount in VND to VNPay (VNPay expects VND, service multiplies by 100)
+      const totalForPaymentVND = Math.round(total);
+      history.push({
+        pathname: "/payment/vnpay",
+        orderData: {
+          orderdate: Date.now(),
+          addressUserId: addressUserId,
+          isPaymentOnlien: activeTypePayment === 1 ? 1 : 0,
+          voucherId: dataVoucher && dataVoucher.voucherId,
+          note: note,
+          userId: userId,
+          arrDataShopCart: result,
+          total: totalForPaymentVND,
+          deliveryDate: deliveryDate,
+          deliveryTimeFrom: deliveryTimeFrom,
+          deliveryTimeTo: deliveryTimeTo,
+        },
+      });
     }
   };
 
   // Tính toán giá tiền cho các sản phẩm được chọn
   let selectedPrice = 0;
   if (dataCart && dataCart.length > 0) {
-    dataCart.forEach(item => {
+    dataCart.forEach((item) => {
       if (selectedItems.includes(item.id)) {
         selectedPrice += item.quantity * item.productDetail.discountPrice;
       }
@@ -497,25 +456,26 @@ function OrderHomePage(props) {
                   {dataCart &&
                     dataCart.length > 0 &&
                     dataCart
-                      .filter(item => selectedItems.includes(item.id))
+                      .filter((item) => selectedItems.includes(item.id))
                       .map((item, index) => {
-                      price += item.quantity * item.productDetail.discountPrice;
+                        price +=
+                          item.quantity * item.productDetail.discountPrice;
 
-                      let name = `${item.productData.name} - ${item.productDetail.nameDetail}`;
-                      return (
-                        <ShopCartItem
-                          isOrder={true}
-                          id={item.id}
-                          userId={userId}
-                          productId={item.productId}
-                          key={index}
-                          name={name}
-                          price={item.productDetail.discountPrice}
-                          quantity={item.quantity}
-                          image={item.productDetailImage[0]?.image}
-                        />
-                      );
-                    })}
+                        let name = `${item.productData.name} - ${item.productDetail.nameDetail}`;
+                        return (
+                          <ShopCartItem
+                            isOrder={true}
+                            id={item.id}
+                            userId={userId}
+                            productId={item.productId}
+                            key={index}
+                            name={name}
+                            price={item.productDetail.discountPrice}
+                            quantity={item.quantity}
+                            image={item.productDetailImage[0]?.image}
+                          />
+                        );
+                      })}
                 </tbody>
               </table>
             </div>
@@ -566,7 +526,7 @@ function OrderHomePage(props) {
         <div className="wrap-payment">
           <div className="content-top">
             <div style={{ display: "flex", gap: "10px" }}>
-              <span>Phương Thức Thanh Toán</span>
+              <span>Phương Thức Thanh Toán: </span>
               <div
                 onClick={() => setactiveTypePayment(1)}
                 className={
@@ -575,7 +535,7 @@ function OrderHomePage(props) {
                     : "box-type-payment"
                 }
               >
-                Thanh toán Online
+                Thanh toán bằng VNPay
               </div>
 
               <div
@@ -589,41 +549,19 @@ function OrderHomePage(props) {
                 Thanh toán khi nhận hàng
               </div>
             </div>
-            {activeTypePayment != 0 && (
-              <div className="box-payment">
-                <div
-                  onClick={() => setactiveTypeOnlPayment(1)}
-                  className={
-                    activeTypeOnlPayment === 1
-                      ? "box-type-payment activeOnl"
-                      : "box-type-payment"
-                  }
-                >
-                  Thanh toán PAYPAL
-                </div>
-                <div
-                  onClick={() => setactiveTypeOnlPayment(2)}
-                  className={
-                    activeTypeOnlPayment === 2
-                      ? "box-type-payment activeOnl"
-                      : "box-type-payment"
-                  }
-                >
-                  Thanh toán VNPAY
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="content-bottom">
             <div className="wrap-bottom">
               <div className="box-flex">
-                <div className="head">Tổng tiền hàng</div>
-                <div>{CommonUtils.formatter.format(price)}</div>
+                <div className="order-info-label">Tổng tiền hàng:</div>
+                <div className="order-info-value">
+                  {CommonUtils.formatter.format(price)}
+                </div>
               </div>
               <div className="box-flex">
-                <div className="head">Tổng giảm giá</div>
-                <div>
+                <div className="order-info-label">Tổng giảm giá:</div>
+                <div className="order-info-value">
                   {dataVoucher && dataVoucher.voucherData
                     ? CommonUtils.formatter.format(
                         price - totalPriceDiscount(price, dataVoucher)
@@ -633,8 +571,8 @@ function OrderHomePage(props) {
               </div>
 
               <div className="box-flex">
-                <div className="head">Tổng thanh toán:</div>
-                <div className="money">
+                <div className="order-info-label">Tổng thanh toán:</div>
+                <div className="order-info-value total-payments">
                   $
                   {dataVoucher && dataVoucher.voucherData
                     ? CommonUtils.formatter.format(
@@ -643,13 +581,13 @@ function OrderHomePage(props) {
                     : CommonUtils.formatter.format(price)}
                 </div>
               </div>
-              <div className="box-flex">
-                <a onClick={() => handleSaveOrder()} className="main_btn">
-                  Đặt hàng
-                </a>
-              </div>
             </div>
           </div>
+        </div>
+        <div className="btn-order">
+          <a onClick={() => handleSaveOrder()} className="main_btn">
+            Đặt hàng ngay!
+          </a>
         </div>
         <VoucherModal
           closeModalFromVoucherItem={closeModalFromVoucherItem}

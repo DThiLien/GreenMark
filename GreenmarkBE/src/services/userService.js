@@ -256,13 +256,13 @@ let getAllUser = (data) => {
             let objectFilter = {
                 where: { statusId: 'S1' },
                 attributes: {
-                    exclude: ['password', 'image']
+                    exclude: ['password']
                 },
                 include: [
                     { model: db.Allcode, as: 'roleData', attributes: ['value', 'code'] },
                     { model: db.Allcode, as: 'genderData', attributes: ['value', 'code'] },
                 ],
-                raw: true,
+                raw: false,
                 nest: true
             }
             if (data.limit && data.offset) {
@@ -271,9 +271,44 @@ let getAllUser = (data) => {
             }
             if (data.keyword !== '') objectFilter.where = { ...objectFilter.where, phonenumber: { [Op.substring]: data.keyword } }
             let res = await db.User.findAndCountAll(objectFilter)
+            
+            // Process users to include image and order count
+            let processedUsers = []
+            for (let i = 0; i < res.rows.length; i++) {
+                let user = res.rows[i].get({ plain: true })
+                
+                // Keep image as base64 string (already stored as base64 in DB)
+                // Frontend will add data:image/jpeg;base64, prefix
+                if (user.image && Buffer.isBuffer(user.image)) {
+                    // If it's a Buffer, convert to base64 string
+                    user.image = user.image.toString('base64')
+                }
+                
+                // Get order count for this user
+                // Orders are linked through AddressUser -> OrderProduct
+                let addressUsers = await db.AddressUser.findAll({
+                    where: { userId: user.id },
+                    attributes: ['id'],
+                    raw: true
+                })
+                
+                let orderCount = 0
+                if (addressUsers && addressUsers.length > 0) {
+                    let addressUserIds = addressUsers.map(addr => addr.id)
+                    orderCount = await db.OrderProduct.count({
+                        where: {
+                            addressUserId: { [Op.in]: addressUserIds }
+                        }
+                    })
+                }
+                
+                user.orderCount = orderCount
+                processedUsers.push(user)
+            }
+            
             resolve({
                 errCode: 0,
-                data: res.rows,
+                data: processedUsers,
                 count: res.count
             })
 

@@ -10,10 +10,10 @@ module.exports = (sequelize, DataTypes) => {
             // Removed: Allcode.hasMany(models.Product, { foreignKey: 'categoryId', as: 'categoryData' }) - categoryId is now INTEGER (Category.id)
             // Removed: Allcode.hasMany(models.Product, { foreignKey: 'brandId', as: 'brandData' }) - brandId column was removed
             Allcode.hasMany(models.Product, { foreignKey: 'statusId', as: 'statusData' })
-            Allcode.hasMany(models.Blog, { foreignKey: 'subjectId', as: 'subjectData' })
+
             Allcode.hasMany(models.TypeVoucher, { foreignKey: 'typeVoucher', as: 'typeVoucherData' })
             Allcode.hasMany(models.ProductDetailSize, { foreignKey: 'sizeId', as: 'sizeData' })
-            Allcode.hasMany(models.OrderProduct, { foreignKey: 'statusId', as: 'statusOrderData' })
+            Allcode.hasMany(models.OrderProduct, { foreignKey: 'orderstatus', as: 'statusOrderData' })
 
         }
     };

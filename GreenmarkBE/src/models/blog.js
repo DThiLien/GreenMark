@@ -10,19 +10,14 @@ module.exports = (sequelize, DataTypes) => {
          * The `models/index` file will call this method automatically.
          */
         static associate(models) {
-            Blog.belongsTo(models.Allcode, { foreignKey: 'subjectId', targetKey: 'code', as: 'subjectData' })
+            Blog.hasMany(models.Comment, { foreignKey: 'blogId', as: 'commentData' })
         }
     };
     Blog.init({
-        shortdescription: DataTypes.TEXT('long'),
         title: DataTypes.STRING,
-        subjectId: DataTypes.STRING,
         statusId: DataTypes.STRING,
         image: DataTypes.BLOB('long'),
-        contentMarkdown: DataTypes.TEXT('long'),
-        contentHTML: DataTypes.TEXT('long'),
-        userId:DataTypes.INTEGER,
-        view:DataTypes.INTEGER
+        content: DataTypes.TEXT('long'),
     }, {
         sequelize,
         modelName: 'Blog',

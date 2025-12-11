@@ -176,29 +176,29 @@ const LoginWebPage = () => {
                             <form className="login-form" onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
                                 <div className="form-group">
                                     <label htmlFor="loginEmail">Địa chỉ email *</label>
-                                    <input 
-                                        name="email" 
-                                        placeholder="Email" 
-                                        onChange={(event) => handleOnChange(event)} 
-                                        type="email" 
-                                        id="loginEmail" 
-                                        required 
+                                    <input
+                                        name="email"
+                                        placeholder="Email"
+                                        onChange={(event) => handleOnChange(event)}
+                                        type="email"
+                                        id="loginEmail"
+                                        required
                                     />
                                 </div>
-                                
+
                                 <div className="form-group password-group">
                                     <label htmlFor="loginPassword">Mật khẩu *</label>
                                     <div className="password-input-wrapper">
-                                        <input 
-                                            name="password" 
-                                            placeholder="Mật khẩu" 
-                                            onChange={(event) => handleOnChange(event)} 
-                                            type={showPassword ? "text" : "password"} 
-                                            id="loginPassword" 
-                                            required 
+                                        <input
+                                            name="password"
+                                            placeholder="Mật khẩu"
+                                            onChange={(event) => handleOnChange(event)}
+                                            type={showPassword ? "text" : "password"}
+                                            id="loginPassword"
+                                            required
                                         />
-                                        <span 
-                                            className="password-toggle" 
+                                        <span
+                                            className="password-toggle"
                                             onClick={() => setShowPassword(!showPassword)}
                                         >
                                             {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
@@ -209,8 +209,8 @@ const LoginWebPage = () => {
                                 <div className="form-options">
                                     <div className="remember-account">
                                         <label className="toggle-switch">
-                                            <input 
-                                                type="checkbox" 
+                                            <input
+                                                type="checkbox"
                                                 checked={rememberAccount}
                                                 onChange={(e) => setRememberAccount(e.target.checked)}
                                             />
@@ -226,17 +226,17 @@ const LoginWebPage = () => {
                                 </button>
 
                                 <div className="social-login">
-                                    <FacebookLoginButton 
-                                        text="Đăng nhập với Facebook" 
-                                        iconSize="25px" 
-                                        style={{ width: "100%", height: "40px", fontSize: "16px", marginBottom: "10px" }} 
-                                        onClick={() => signInwithFacebook()} 
+                                    <FacebookLoginButton
+                                        text="Đăng nhập với Facebook"
+                                        iconSize="25px"
+                                        style={{ width: "100%", height: "40px", fontSize: "16px", marginBottom: "10px" }}
+                                        onClick={() => signInwithFacebook()}
                                     />
-                                    <GoogleLoginButton 
-                                        text="Đăng nhập với Google" 
-                                        iconSize="25px" 
-                                        style={{ width: "100%", height: "40px", fontSize: "16px" }} 
-                                        onClick={() => signInwithGoogle()} 
+                                    <GoogleLoginButton
+                                        text="Đăng nhập với Google"
+                                        iconSize="25px"
+                                        style={{ width: "100%", height: "40px", fontSize: "16px" }}
+                                        onClick={() => signInwithGoogle()}
                                     />
                                 </div>
 

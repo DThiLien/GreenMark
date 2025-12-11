@@ -10,8 +10,8 @@ function HomeBlogItem(props) {
                 </div>
                 <div className="short_details">
                     <div className="meta-top d-flex">
-                        <span>{props.data.userData.firstName +" "+props.data.userData.lastName}</span>
-                        <span><i className="ti-comments-smiley" />{props.data.commentData.length} Bình luận</span>
+                        <span>{props.data.userData ? (props.data.userData.firstName +" "+props.data.userData.lastName) : "Admin"}</span>
+                        <span><i className="ti-comments-smiley" />{props.data.commentData ? props.data.commentData.length : 0} Bình luận</span>
                     </div>
                     <Link className="d-block" to={`/blog-detail/${props.data.id}`}>
                         <h4>{props.data.title}</h4>

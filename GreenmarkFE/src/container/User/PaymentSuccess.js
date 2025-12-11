@@ -36,10 +36,8 @@ function PaymentSuccess(props) {
         let res = await paymentOrderSuccessService(data)
         if(res && res.errCode ==0){
             toast.success("Thanh toán hóa đơn thành công")
-            const userData = JSON.parse(localStorage.getItem('userData'));
-            setTimeout(()=>{
-                window.location.href='/user/order/'+userData.id
-            },2000)
+            // Không redirect nữa vì đã ở trang PaymentSuccess
+            // Người dùng có thể tự điều hướng đến trang danh sách đơn hàng nếu muốn
         }else{
             toast.error(res.errMessgae)
         }
