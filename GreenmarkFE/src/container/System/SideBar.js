@@ -81,7 +81,7 @@ const SideBar = () => {
                         {/* Quản lí sản phẩm */}
                         <Link
                             to="/admin/list-product"
-                            className={`nav-link ${isActive(['/admin/list-product', '/admin/add-product', '/admin/list-category', '/admin/list-brand', '/admin/add-brand']) ? 'active' : ''}`}
+                            className={`nav-link ${isActive(['/admin/list-product', '/admin/add-product', '/admin/list-category']) ? 'active' : ''}`}
                         >
                             <div className="sb-nav-link-icon">
                                 <i className="fas fa-box" />
@@ -103,7 +103,7 @@ const SideBar = () => {
                         {/* Voucher/Ưu đãi */}
                         <Link
                             to="/admin/list-voucher"
-                            className={`nav-link ${isActive(['/admin/list-voucher', '/admin/add-voucher', '/admin/list-typevoucher', '/admin/add-typevoucher']) ? 'active' : ''}`}
+                            className={`nav-link ${isActive(['/admin/list-voucher', '/admin/add-voucher']) ? 'active' : ''}`}
                         >
                             <div className="sb-nav-link-icon">
                                 <i className="fas fa-tag" />

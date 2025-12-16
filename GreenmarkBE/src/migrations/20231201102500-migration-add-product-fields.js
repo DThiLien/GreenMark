@@ -24,18 +24,7 @@ module.exports = {
             }
         }
 
-        // Add brand field to Products table (thương hiệu)
-        try {
-            await queryInterface.addColumn('Products', 'brand', {
-                type: Sequelize.STRING,
-                allowNull: true,
-                after: 'brandId'
-            });
-        } catch (error) {
-            if (!error.message.includes('Duplicate column name')) {
-                console.log('Error adding brand column:', error.message);
-            }
-        }
+    
     },
 
     down: async (queryInterface, Sequelize) => {

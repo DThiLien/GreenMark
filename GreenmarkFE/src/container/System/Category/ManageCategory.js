@@ -13,17 +13,18 @@ const ManageCategory = () => {
     const [numberPage, setnumberPage] = useState(0)
     const [keyword, setkeyword] = useState('')
     const [expandedCategories, setExpandedCategories] = useState({})
-    const [brandsByCategory, setBrandsByCategory] = useState({})
     const [isAddModalOpen, setIsAddModalOpen] = useState(false)
     const [editCategoryId, setEditCategoryId] = useState(null)
 
     useEffect(() => {
         fetchData(keyword);
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [keyword])
 
     useEffect(() => {
         fetchData(keyword);
-    }, [numberPage])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [numberPage, keyword])
 
     let fetchData = async (searchKeyword = keyword) => {
         try {
@@ -46,7 +47,6 @@ const ManageCategory = () => {
                 setCount(Math.ceil((arrData.count || 0) / PAGINATION.pagerow))
 
                 // Get classifications directly from category data
-                let brandsMap = {}
                 arrData.data.forEach((category) => {
                     // Get classifications from category.classifications (stored in Categories table)
                     let classifications = []
@@ -75,9 +75,7 @@ const ManageCategory = () => {
                             }
                         }
                     }
-                    brandsMap[category.id] = classifications
                 })
-                setBrandsByCategory(brandsMap)
             } else {
                 console.error('Error fetching categories:', arrData)
                 if (arrData && arrData.errMessage) {
@@ -258,7 +256,32 @@ const ManageCategory = () => {
                 {dataCategory && dataCategory.length > 0 ? (
                     dataCategory.map((item, index) => {
                         const isExpanded = expandedCategories[item.id]
-                        const classifications = brandsByCategory[item.id] || []
+                        
+                        // Get classifications from item
+                        let classifications = []
+                        if (item.classifications) {
+                            if (Array.isArray(item.classifications)) {
+                                classifications = item.classifications.map(c => ({
+                                    code: c.code || '',
+                                    value: c.name || c.value || '',
+                                    name: c.name || c.value || ''
+                                }))
+                            } else if (typeof item.classifications === 'string') {
+                                try {
+                                    const parsed = JSON.parse(item.classifications)
+                                    if (Array.isArray(parsed)) {
+                                        classifications = parsed.map(c => ({
+                                            code: c.code || '',
+                                            value: c.name || c.value || '',
+                                            name: c.name || c.value || ''
+                                        }))
+                                    }
+                                } catch (e) {
+                                    console.log('Error parsing classifications JSON:', e)
+                                }
+                            }
+                        }
+                        
                         const classificationCount = classifications.length
 
                         return (

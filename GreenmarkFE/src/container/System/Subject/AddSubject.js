@@ -6,7 +6,6 @@ import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
-import moment from 'moment';
 const AddSubject = (props) => {
 
 
@@ -20,18 +19,18 @@ const AddSubject = (props) => {
         value: '', code: ''
     });
     useEffect(() => {
-
         if (id) {
             let fetchDetailSubject = async () => {
                 setisActionADD(false)
                 let allcode = await getDetailAllcodeById(id)
                 if (allcode && allcode.errCode === 0) {
-                    setInputValues({ ...inputValues, ["value"]: allcode.data.value, ["code"]: allcode.data.code })
+                    setInputValues((prev) => ({ ...prev, value: allcode.data.value, code: allcode.data.code }))
                 }
             }
             fetchDetailSubject()
         }
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, inputValues])
 
     const handleOnChange = event => {
         const { name, value } = event.target;
@@ -49,8 +48,8 @@ const AddSubject = (props) => {
                 toast.success("Thêm chủ đề thành công")
                 setInputValues({
                     ...inputValues,
-                    ["value"]: '',
-                    ["code"]: ''
+                    value: '',
+                    code: ''
                 })
             }
             else if (res && res.errCode === 2) {

@@ -1,11 +1,5 @@
-import React, { useEffect, useState } from "react";
-import {
-  Link,
-  NavLink,
-  useHistory,
-  useParams,
-  useLocation,
-} from "react-router-dom";
+import React, { useEffect } from "react";
+import { NavLink, useHistory, useLocation } from "react-router-dom";
 
 import {
   paymentOrderVnpaySuccessService,
@@ -14,8 +8,6 @@ import {
 import "./OrderHomePage.scss";
 
 import { toast } from "react-toastify";
-
-import CommonUtils from "../../utils/CommonUtils";
 function useQuery() {
   const { search } = useLocation();
 
@@ -23,6 +15,7 @@ function useQuery() {
 }
 function VnpayPaymentSuccess(props) {
   let query = useQuery();
+  const history = useHistory();
   useEffect(() => {
     let objectParam = {
       vnp_Amount: query.get("vnp_Amount"),
@@ -44,16 +37,22 @@ function VnpayPaymentSuccess(props) {
 
       if (orderData) {
         let res = await confirmOrderVnpay(objectParam);
-        if (res && res.errCode == 0) {
-          createNewOrder(orderData);
+        if (res && res.errCode === 0) {
+          await createNewOrder(orderData);
+          // Điều hướng thẳng đến danh sách đơn hàng của user
+          history.replace(`/user/order/${orderData.userId}`);
+        } else {
+          // Nếu xác nhận thất bại, quay về trang đơn hàng để người dùng kiểm tra
+          history.replace(`/order/${orderData.userId}`);
         }
       }
     };
     confirm();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history, query]);
   let createNewOrder = async (data) => {
     let res = await paymentOrderVnpaySuccessService(data);
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       toast.success("Thanh toán hóa đơn thành công");
       // Clear any temporary order data and selected cart items
       try {

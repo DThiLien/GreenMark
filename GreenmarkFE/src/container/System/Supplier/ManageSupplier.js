@@ -1,20 +1,12 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { useFetchAllcode } from '../../customize/fetch';
 import { deleteSupplierService, getAllSupplier } from '../../../services/userService';
-import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PAGINATION } from '../../../utils/constant';
 import ReactPaginate from 'react-paginate';
 import FormSearch from '../../../component/Search/FormSearch';
 import CommonUtils from '../../../utils/CommonUtils';
-import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const ManageSupplier = () => {
     const [keyword, setkeyword] = useState('')
@@ -23,13 +15,12 @@ const ManageSupplier = () => {
     const [numberPage, setnumberPage] = useState('')
     useEffect(() => {
         try {
-           
             fetchData(keyword);
         } catch (error) {
             console.log(error)
         }
-
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [keyword])
     let fetchData = async (keyword) => {
         let arrData = await getAllSupplier({
 
@@ -98,7 +89,7 @@ const ManageSupplier = () => {
             offset: '',
             keyword:''
         })
-        if(res && res.errCode == 0){
+        if(res && res.errCode === 0){
             await CommonUtils.exportExcel(res.data,"Danh sách nhà cung cấp","ListSupplier")
         }
        
@@ -149,7 +140,7 @@ const ManageSupplier = () => {
                                                 <td>
                                                     <Link to={`/admin/edit-Supplier/${item.id}`}>Edit</Link>
                                                     &nbsp; &nbsp;
-                                                    <a href="#" onClick={(event) => handleDeleteSupplier(event, item.id)} >Delete</a>
+                                                    <button type="button" onClick={(event) => handleDeleteSupplier(event, item.id)} style={{ background: 'none', border: 'none', color: '#007bff', cursor: 'pointer', textDecoration: 'underline' }}>Delete</button>
                                                 </td>
                                             </tr>
                                         )

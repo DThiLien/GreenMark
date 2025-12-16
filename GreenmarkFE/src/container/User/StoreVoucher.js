@@ -8,19 +8,16 @@ import { toast } from 'react-toastify';
 import { PAGINATION } from '../../utils/constant';
 import CommonUtils from '../../utils/CommonUtils';
 function StoreVoucher(props) {
-    const [inputValues, setInputValues] = useState({
-        codeVoucher: '', activeBtn: false
-    });
     const [dataVoucher, setdataVoucher] = useState([])
-    const [count, setCount] = useState('')
-    const [numberPage, setnumberPage] = useState('')
-    function compareDates(d1, d2) {
-        var parts = d1.split('/');
-        var d1 = Number(parts[2] + parts[1] + parts[0]);
-        parts = d2.split('/');
-        var d2 = Number(parts[2] + parts[1] + parts[0]);
-        if (d1 <= d2) return true
-        if (d1 >= d2) return false
+    const [, setCount] = useState('')
+    const [, setnumberPage] = useState('')
+    function compareDates(date1, date2) {
+        var parts = date1.split('/');
+        var d1Num = Number(parts[2] + parts[1] + parts[0]);
+        parts = date2.split('/');
+        var d2Num = Number(parts[2] + parts[1] + parts[0]);
+        if (d1Num <= d2Num) return true
+        if (d1Num >= d2Num) return false
 
     }
     useEffect(() => {

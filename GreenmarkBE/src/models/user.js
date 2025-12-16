@@ -12,13 +12,19 @@ module.exports = (sequelize, DataTypes) => {
         static associate(models) {
             User.belongsTo(models.Allcode, { foreignKey: 'genderId', targetKey: 'code', as: 'genderData' })
             User.belongsTo(models.Allcode, { foreignKey: 'roleId', targetKey: 'code', as: 'roleData' })
+            User.belongsToMany(models.Voucher, { 
+                through: models.VoucherUser, 
+                foreignKey: 'userId', 
+                as: 'vouchers' 
+            });
+            User.hasMany(models.VoucherUser, { foreignKey: 'userId', as: 'voucherUsers' });
         }
     };
     User.init({
         email: DataTypes.STRING,
         password: DataTypes.STRING,
         firstName: DataTypes.STRING,
-        lastName: DataTypes.STRING,
+        lastName: DataTypes.STRING, 
         address: DataTypes.STRING,
         genderId: DataTypes.STRING,
         phonenumber: DataTypes.STRING,
@@ -28,6 +34,10 @@ module.exports = (sequelize, DataTypes) => {
         roleId: DataTypes.STRING,
         statusId: DataTypes.STRING,
         usertoken: DataTypes.STRING,
+        isActive: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: true,
+        },
 
     }, {
         sequelize,

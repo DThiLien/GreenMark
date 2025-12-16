@@ -199,6 +199,10 @@ const ProductDetailModal = ({ isOpen, onClose, product, onSuccess, onEdit }) => 
                                     <div className="info-value">{productData.brand || 'N/A'}</div>
                                 </div>
                                 <div className="info-item">
+                                    <label>Xuất xứ</label>
+                                    <div className="info-value">{productData.origin || 'N/A'}</div>
+                                </div>
+                                <div className="info-item">
                                     <label>Trạng thái</label>
                                     <div className="info-value">
                                         <span className={`status-badge ${isActive ? 'active' : 'hidden'}`}>

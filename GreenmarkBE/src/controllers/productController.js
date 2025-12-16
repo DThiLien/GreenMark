@@ -6,11 +6,10 @@ let createNewProduct = async (req, res) => {
         let data = await productService.createNewProduct(req.body);
         return res.status(200).json(data);
     } catch (error) {
-        console.error('Error in createNewProduct controller:', error);
-        console.error('Error stack:', error.stack);
+        console.log(error)
         return res.status(200).json({
             errCode: -1,
-            errMessage: `Lỗi từ server: ${error.message || error.toString()}`
+            errMessage: 'Error from server'
         })
     }
 }

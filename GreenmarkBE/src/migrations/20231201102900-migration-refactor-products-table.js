@@ -21,13 +21,7 @@ module.exports = {
             console.log('classificationId column may already exist:', error.message);
         }
 
-        // Step 2: Copy data from brandId to classificationId if needed
-        // (brandId is currently used to store classificationId)
-        await queryInterface.sequelize.query(`
-            UPDATE Products 
-            SET classificationId = brandId 
-            WHERE classificationId IS NULL AND brandId IS NOT NULL
-        `);
+       
 
         // Step 3: Add originalPrice, discountPrice, weight, image columns if they don't exist
         try {
@@ -91,7 +85,6 @@ module.exports = {
             console.log('material column may not exist:', error.message);
         }
 
-        // Note: We keep brandId for now to maintain compatibility
         // You can remove it later if classificationId is fully migrated
     },
 

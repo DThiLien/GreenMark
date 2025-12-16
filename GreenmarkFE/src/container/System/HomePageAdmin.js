@@ -21,8 +21,6 @@ import AddBlog from "./Blog/AddBlog";
 import ManageBlog from "./Blog/ManageBlog";
 import ManageSubject from "./Subject/ManageSubject";
 import AddSubject from "./Subject/AddSubject";
-import AddTypeVoucher from "./Voucher/AddTypeVoucher";
-import ManageTypeVoucher from "./Voucher/ManageTypeVoucher";
 import AddVoucher from "./Voucher/AddVoucher";
 import ManageVoucher from "./Voucher/ManageVoucher";
 import ManageOrder from "./Order/ManageOrder";
@@ -137,15 +135,6 @@ function HomePageAdmin(props) {
                 </Route>
                 <Route exact path="/admin/edit-subject/:id">
                   <AddSubject />
-                </Route>
-                <Route exact path="/admin/add-typevoucher">
-                  <AddTypeVoucher />
-                </Route>
-                <Route exact path="/admin/list-typevoucher">
-                  <ManageTypeVoucher />
-                </Route>
-                <Route exact path="/admin/edit-typevoucher/:id">
-                  <AddTypeVoucher />
                 </Route>
                 <Route exact path="/admin/add-voucher">
                   <AddVoucher />

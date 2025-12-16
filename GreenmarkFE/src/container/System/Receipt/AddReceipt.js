@@ -1,198 +1,166 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { createNewReceiptService,getAllSupplier,getAllProductAdmin } from '../../../services/userService';
-
 import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
-import moment from 'moment';
 const AddReceipt = (props) => {
-    const [user, setUser] = useState({})
-    const [dataSupplier, setdataSupplier] = useState([])
-    const [dataProduct, setdataProduct] = useState([])
-    const [dataProductDetail, setdataProductDetail] = useState([])
-    const [dataProductDetailSize, setdataProductDetailSize] = useState([])
-    const [productDetailSizeId, setproductDetailSizeId] = useState('')
+    const [isActionADD, setisActionADD] = useState(true);
+    const { id } = useParams();
+
     const [inputValues, setInputValues] = useState({
-        supplierId: '',quantity:'',price:'',productId:''
+        supplierId: '',
+        totalAmount: '',
+        note: '',
+        receiptDate: new Date().toISOString().split('T')[0]
     });
-    if (dataSupplier && dataSupplier.length > 0 && inputValues.supplierId === '' && dataProduct && dataProduct.length > 0 && inputValues.productId === '' ) {
 
-        setInputValues({ ...inputValues, ["supplierId"]: dataSupplier[0].id, })
-        setdataProductDetail(dataProduct[0].productDetail)
-        setdataProductDetailSize(dataProduct[0].productDetail[0].productDetailSize)
-        setproductDetailSizeId(dataProduct[0].productDetail[0].productDetailSize[0].id)
-    }
     useEffect(() => {
-        loadDataSupplier()
-        loadProduct()
-        const userData = JSON.parse(localStorage.getItem('userData'));
-        setUser(userData)
-    }, [])
-    let loadDataSupplier = async () => {
-        let arrData = await getAllSupplier({
-
-           
-            limit: '',
-            offset: '',
-            keyword:''
-
-        })
-        if (arrData && arrData.errCode === 0) {
-            setdataSupplier(arrData.data)
-            
+        if (id) {
+            setisActionADD(false);
+            // TODO: Implement fetch receipt detail when service is available
+            // let fetchDetailReceipt = async () => {
+            //     let receipt = await getDetailReceiptByIdService(id)
+            //     if (receipt && receipt.errCode === 0) {
+            //         setInputValues({ ...inputValues, 
+            //             ["supplierId"]: receipt.data.supplierId, 
+            //             ["totalAmount"]: receipt.data.totalAmount,
+            //             ["note"]: receipt.data.note,
+            //             ["receiptDate"]: receipt.data.receiptDate
+            //         })
+            //     }
+            // }
+            // fetchDetailReceipt()
         }
-    }
-    let loadProduct = async () => {
-        let arrData = await getAllProductAdmin({
+    }, [id]);
 
-            sortName: '',
-            sortPrice: '',
-            categoryId: 'ALL',
-            brandId: 'ALL',
-            limit: '',
-            offset: '',
-            keyword:''
-
-        })
-        if (arrData && arrData.errCode === 0) {
-            setdataProduct(arrData.data)
-           
-        }
-    }
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });
-
     };
-    const handleOnChangeProduct = event => {
-        const { name, value } = event.target;
-        setInputValues({ ...inputValues, [name]: value})
-        for(let i=0;i<dataProduct.length;i++){
-            if(dataProduct[i].id==value){
-             
-                setdataProductDetail(dataProduct[i].productDetail)
-                setdataProductDetailSize(dataProduct[i].productDetail[0].productDetailSize)
-                setproductDetailSizeId(dataProduct[i].productDetail[0].productDetailSize[0].id)
-            }
-        }
 
-    };
-    let handleOnChangeProductDetail = event =>{
-        const { name, value } = event.target;
-        for(let i=0;i<dataProductDetail.length;i++){
-            if(dataProductDetail[i].id==value){
-             
-                setdataProductDetailSize(dataProductDetail[i].productDetailSize)
-                setproductDetailSizeId(dataProductDetail[i].productDetailSize[0].id)
-            }
-        }
-    }
     let handleSaveReceipt = async () => {
-      
-            let res = await createNewReceiptService({
-                supplierId:inputValues.supplierId,
-                userId:user.id,
-                productDetailSizeId:productDetailSizeId,
-                quantity:inputValues.quantity,
-                price:inputValues.price
-            })
-            if (res && res.errCode === 0) {
-                toast.success("Thêm nhập hàng thành công")
-                setInputValues({
-                    ...inputValues,
-                  
-                    ["quantity"]: '',
-                    ["price"]: ''
-                })
-            }
-            else if (res && res.errCode === 2) {
-                toast.error(res.errMessage)
-            }
-            else toast.error("Thêm nhập hàng thất bại")
-       
-    }
-
+        if (isActionADD === true) {
+            // TODO: Implement create receipt service when available
+            toast.info("Chức năng thêm phiếu nhập đang được phát triển");
+            // let res = await createNewReceiptService({
+            //     supplierId: inputValues.supplierId,
+            //     totalAmount: inputValues.totalAmount,
+            //     note: inputValues.note,
+            //     receiptDate: inputValues.receiptDate,
+            // })
+            // if (res && res.errCode === 0) {
+            //     toast.success("Thêm phiếu nhập thành công")
+            //     setInputValues({
+            //         supplierId: '',
+            //         totalAmount: '',
+            //         note: '',
+            //         receiptDate: new Date().toISOString().split('T')[0]
+            //     })
+            // }
+            // else if (res && res.errCode === 2) {
+            //     toast.error(res.errMessage)
+            // }
+            // else toast.error("Thêm phiếu nhập thất bại")
+        } else {
+            // TODO: Implement update receipt service when available
+            toast.info("Chức năng cập nhật phiếu nhập đang được phát triển");
+            // let res = await updateReceiptService({
+            //     supplierId: inputValues.supplierId,
+            //     totalAmount: inputValues.totalAmount,
+            //     note: inputValues.note,
+            //     receiptDate: inputValues.receiptDate,
+            //     id: id
+            // })
+            // if (res && res.errCode === 0) {
+            //     toast.success("Cập nhật phiếu nhập thành công")
+            // }
+            // else if (res && res.errCode === 2) {
+            //     toast.error(res.errMessage)
+            // }
+            // else toast.error("Cập nhật phiếu nhập thất bại")
+        }
+    };
 
     return (
         <div className="container-fluid px-4">
-            <h1 className="mt-4">Quản lý nhập hàng</h1>
-
+            <h1 className="mt-4">Quản lý phiếu nhập</h1>
 
             <div className="card mb-4">
                 <div className="card-header">
                     <i className="fas fa-table me-1" />
-                  Thêm mới nhập hàng
+                    {isActionADD === true ? 'Thêm mới phiếu nhập' : 'Cập nhật thông tin phiếu nhập'}
                 </div>
                 <div className="card-body">
                     <form>
                         <div className="form-row">
-                        <div className="form-group col-md-4">
-                                <label htmlFor="inputEmail4">Nhà cung cấp</label>
-                                <select value={inputValues.supplierId} name="supplierId" onChange={(event) => handleOnChange(event)} id="inputState" className="form-control">
-                                    {dataSupplier && dataSupplier.length > 0 &&
-                                        dataSupplier.map((item, index) => {
-                                            return (
-                                                <option key={index} value={item.id}>{item.name}</option>
-                                            )
-                                        })
-                                    }
-                                </select>
-                        </div>
-                        </div>
-                        <div className="form-row">
-                        <div className="form-group col-md-4">
-                                <label htmlFor="inputEmail4">Sản phẩm</label>
-                                <select  value={inputValues.productId} name="productId" onChange={(event) => handleOnChangeProduct(event)} id="inputState" className="form-control">
-                                    {dataProduct && dataProduct.length > 0 &&
-                                        dataProduct.map((item, index) => {
-                                            return (
-                                                <option key={index} value={item.id}>{item.name}</option>
-                                            )
-                                        })
-                                    }
-                                </select>
-                        </div>
-                        <div className="form-group col-md-4">
-                                <label htmlFor="inputEmail4">Loại sản phẩm</label>
-                                <select  onChange={(event) => handleOnChangeProductDetail(event)} id="inputState" className="form-control">
-                                    {dataProductDetail && dataProductDetail.length > 0 &&
-                                        dataProductDetail.map((item, index) => {
-                                            return (
-                                                <option key={index} value={item.id}>{item.nameDetail}</option>
-                                            )
-                                        })
-                                    }
-                                </select>
-                        </div>
-                        <div className="form-group col-md-4">
-                                <label htmlFor="inputEmail4">Size sản phẩm</label>
-                                <select  value={productDetailSizeId} name="productDetailSizeId" onChange={(event) => setproductDetailSizeId(event.target.value)} id="inputState" className="form-control">
-                                    {dataProductDetailSize && dataProductDetailSize.length > 0 &&
-                                        dataProductDetailSize.map((item, index) => {
-                                            return (
-                                                <option key={index} value={item.id}>{item.sizeId}</option>
-                                            )
-                                        })
-                                    }
-                                </select>
-                        </div>
-                        <div className="form-group col-md-6">
-                                <label htmlFor="inputEmail4">Số lượng</label>
-                                <input type="number" value={inputValues.quantity} name="quantity" onChange={(event) => handleOnChange(event)} className="form-control" id="inputEmail4" />
+                            <div className="form-group col-md-6">
+                                <label htmlFor="supplierId">Nhà cung cấp</label>
+                                <input 
+                                    type="text" 
+                                    value={inputValues.supplierId} 
+                                    name="supplierId" 
+                                    onChange={(event) => handleOnChange(event)} 
+                                    className="form-control" 
+                                    id="supplierId" 
+                                    placeholder="ID nhà cung cấp"
+                                />
                             </div>
                             <div className="form-group col-md-6">
-                                <label htmlFor="inputEmail4">Đơn giá</label>
-                                <input type="number" value={inputValues.price} name="price" onChange={(event) => handleOnChange(event)} className="form-control" id="inputEmail4" />
+                                <label htmlFor="totalAmount">Tổng tiền</label>
+                                <input 
+                                    type="number" 
+                                    value={inputValues.totalAmount} 
+                                    name="totalAmount" 
+                                    onChange={(event) => handleOnChange(event)} 
+                                    className="form-control" 
+                                    id="totalAmount" 
+                                    placeholder="Nhập tổng tiền"
+                                />
+                            </div>
+                            <div className="form-group col-md-6">
+                                <label htmlFor="receiptDate">Ngày nhập</label>
+                                <input 
+                                    type="date" 
+                                    value={inputValues.receiptDate} 
+                                    name="receiptDate" 
+                                    onChange={(event) => handleOnChange(event)} 
+                                    className="form-control" 
+                                    id="receiptDate" 
+                                />
+                            </div>
+                            <div className="form-group col-md-12">
+                                <label htmlFor="note">Ghi chú</label>
+                                <textarea 
+                                    value={inputValues.note} 
+                                    name="note" 
+                                    onChange={(event) => handleOnChange(event)} 
+                                    className="form-control" 
+                                    id="note" 
+                                    rows="3"
+                                    placeholder="Nhập ghi chú (nếu có)"
+                                />
                             </div>
                         </div>
-                       
-                        <button type="button" onClick={() => handleSaveReceipt()} className="btn btn-primary">Lưu thông tin</button>
+                        <button type="button" onClick={() => handleSaveReceipt()} className="btn btn-primary">
+                            Lưu thông tin
+                        </button>
                     </form>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};
+
 export default AddReceipt;
+
+
+
+
+
+
+
+
+
+
+

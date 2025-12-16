@@ -6,7 +6,7 @@ import {
   getDetailBlogByIdService, getAllCategoryBlogService, createNewcommentService,
   getAllcommentByBlogIdService, getFeatureBlogS2
 } from '../../services/userService'
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import moment from 'moment';
 function DetailBlog(props) {

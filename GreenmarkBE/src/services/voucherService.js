@@ -181,17 +181,39 @@ let createNewVoucher = (data) => {
                     errMessage: 'Missing required parameter !'
                 })
             } else {
-                await db.Voucher.create({
-                    fromDate: data.fromDate,
-                    toDate: data.toDate,
-                    typeVoucherId: data.typeVoucherId,
-                    amount: data.amount,
-                    codeVoucher: data.codeVoucher
-                })
-                resolve({
-                    errCode: 0,
-                    errMessage: 'ok'
-                })
+                const transaction = await db.sequelize.transaction();
+                try {
+                    const voucher = await db.Voucher.create({
+                        fromDate: data.fromDate,
+                        toDate: data.toDate,
+                        typeVoucherId: data.typeVoucherId,
+                        amount: data.amount,
+                        codeVoucher: data.codeVoucher,
+                        nameVoucher: data.nameVoucher || '',
+                        description: data.description || '',
+                        scopeApply: data.scopeApply || 'ALL',
+                        isActive: data.isActive !== undefined ? data.isActive : true
+                    }, { transaction });
+
+                    // Lưu categories nếu có
+                    if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
+                        const voucherCategories = data.categories.map(categoryId => ({
+                            voucherId: voucher.id,
+                            categoryId: categoryId
+                        }));
+                        await db.VoucherCategory.bulkCreate(voucherCategories, { transaction });
+                    }
+
+                    await transaction.commit();
+                    resolve({
+                        errCode: 0,
+                        errMessage: 'ok',
+                        data: voucher
+                    })
+                } catch (error) {
+                    await transaction.rollback();
+                    throw error;
+                }
             }
         } catch (error) {
             reject(error)
@@ -209,7 +231,29 @@ let getDetailVoucherById = (id) => {
             } else {
                 let res = await db.Voucher.findOne({
                     where: { id: id },
+                    include: [
+                        {
+                            model: db.TypeVoucher, as: 'typeVoucherOfVoucherData',
+                            include: [
+                                { model: db.Allcode, as: 'typeVoucherData', attributes: ['value', 'code'] },
+                            ],
+                        },
+                        {
+                            model: db.VoucherCategory, as: 'voucherCategories',
+                            include: [
+                                { model: db.Category, as: 'categoryData', attributes: ['id', 'name', 'code'] }
+                            ]
+                        }
+                    ],
+                    raw: false,
+                    nest: true
                 })
+                
+                // Format dữ liệu categories
+                if (res && res.voucherCategories) {
+                    res.categories = res.voucherCategories.map(vc => vc.categoryData);
+                }
+                
                 resolve({
                     errCode: 0,
                     data: res
@@ -232,9 +276,16 @@ let getAllVoucher = (data) => {
 
                         ],
                     },
+                    {
+                        model: db.VoucherCategory, as: 'voucherCategories',
+                        include: [
+                            { model: db.Category, as: 'categoryData', attributes: ['id', 'name', 'code'] }
+                        ],
+                        required: false
+                    }
 
                 ],
-                raw: true,
+                raw: false,
                 nest: true
 
             }
@@ -245,13 +296,19 @@ let getAllVoucher = (data) => {
             let res = await db.Voucher.findAndCountAll(objectFilter)
             if (res) {
                 for (let i = 0; i < res.rows.length; i++) {
-                    let voucherUsed = await db.VoucherUsed.findAll({
+                    // Đếm số lượng đã sử dụng từ Voucher_Users
+                    let voucherUsed = await db.VoucherUser.findAll({
                         where: {
                             voucherId: res.rows[i].id,
                             status: 1
                         }
                     })
                     res.rows[i].usedAmount = voucherUsed.length
+                    
+                    // Format categories
+                    if (res.rows[i].voucherCategories) {
+                        res.rows[i].categories = res.rows[i].voucherCategories.map(vc => vc.categoryData);
+                    }
                 }
             }
 
@@ -279,21 +336,58 @@ let updateVoucher = (data) => {
                     errMessage: 'Missing required parameter !'
                 })
             } else {
-                let voucher = await db.Voucher.findOne({
-                    where: { id: data.id },
-                    raw: false
-                })
-                if (voucher) {
-                    voucher.fromDate = data.fromDate;
-                    voucher.toDate = data.toDate;
-                    voucher.typeVoucherId = data.typeVoucherId;
-                    voucher.amount = data.amount;
-                    voucher.codeVoucher = data.codeVoucher;
-                    await voucher.save()
-                    resolve({
-                        errCode: 0,
-                        errMessage: 'ok'
+                const transaction = await db.sequelize.transaction();
+                try {
+                    let voucher = await db.Voucher.findOne({
+                        where: { id: data.id },
+                        raw: false,
+                        transaction
                     })
+                    if (voucher) {
+                        voucher.fromDate = data.fromDate;
+                        voucher.toDate = data.toDate;
+                        voucher.typeVoucherId = data.typeVoucherId;
+                        voucher.amount = data.amount;
+                        voucher.codeVoucher = data.codeVoucher;
+                        if (data.nameVoucher !== undefined) voucher.nameVoucher = data.nameVoucher;
+                        if (data.description !== undefined) voucher.description = data.description;
+                        if (data.scopeApply !== undefined) voucher.scopeApply = data.scopeApply;
+                        if (data.isActive !== undefined) voucher.isActive = data.isActive;
+                        await voucher.save({ transaction });
+
+                        // Cập nhật categories
+                        if (data.categories !== undefined) {
+                            // Xóa tất cả categories cũ
+                            await db.VoucherCategory.destroy({
+                                where: { voucherId: voucher.id },
+                                transaction
+                            });
+                            
+                            // Thêm categories mới
+                            if (Array.isArray(data.categories) && data.categories.length > 0) {
+                                const voucherCategories = data.categories.map(categoryId => ({
+                                    voucherId: voucher.id,
+                                    categoryId: categoryId
+                                }));
+                                await db.VoucherCategory.bulkCreate(voucherCategories, { transaction });
+                            }
+                        }
+
+                        await transaction.commit();
+                        resolve({
+                            errCode: 0,
+                            errMessage: 'ok'
+                        })
+                    } else {
+                        await transaction.rollback();
+                        resolve({
+                            errCode: 2,
+                            errMessage: 'Voucher not found!'
+                        })
+                    }
+                } catch (error) {
+                    await transaction.rollback();
+                    throw error;
                 }
             }
 
@@ -339,23 +433,21 @@ let saveUserVoucher = (data) => {
                     errMessage: 'Missing required parameter !'
                 })
             } else {
-                let voucherused = await db.VoucherUsed.findOne({
+                let voucheruser = await db.VoucherUser.findOne({
                     where: { voucherId: data.voucherId, userId: data.userId },
                     raw: false
                 })
-                if (voucherused) {
+                if (voucheruser) {
                     resolve({
                         errCode: 2,
                         errMessage: 'Đã lưu voucher này trong kho!'
                     })
                 } else {
-                    await db.VoucherUsed.create({
+                    await db.VoucherUser.create({
                         voucherId: data.voucherId,
-                        userId: data.userId
+                        userId: data.userId,
+                        status: 0
                     })
-                    let voucher = await db.Voucher.findOne({ where: { id: data.voucherId }, raw: false })
-
-                    await voucher.save()
                     resolve({
                         errCode: 0,
                         errMessage: 'ok'
@@ -385,7 +477,7 @@ let getAllVoucherByUserId = (data) => {
                     objectFilter.offset = +data.offset
                 }
 
-                let res = await db.VoucherUsed.findAndCountAll(objectFilter)
+                let res = await db.VoucherUser.findAndCountAll(objectFilter)
                 for (let i = 0; i < res.rows.length; i++) {
                     res.rows[i].voucherData = await db.Voucher.findOne({
                         where: { id: res.rows[i].voucherId },
@@ -403,7 +495,7 @@ let getAllVoucherByUserId = (data) => {
                         nest: true
                     }
                     )
-                    let voucherUsedCount = await db.VoucherUsed.findAll({
+                    let voucherUsedCount = await db.VoucherUser.findAll({
                         where: {
                             voucherId: res.rows[i].voucherData.id,
                             status: 1

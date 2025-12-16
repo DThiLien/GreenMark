@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import HomeBanner from "../../component/HomeFeature/HomeBanner";
 import MainFeature from "../../component/HomeFeature/MainFeature";
 import CategoryProducts from "../../component/HomeFeature/CategoryProducts";
-import HomeBlog from "../../component/HomeFeature/HomeBlog";
 import { getProductFeatureService, getProductNewService, getProductRecommendService, getFeatureBlog } from '../../services/userService';
 import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css";
@@ -11,7 +10,7 @@ import '../../component/HomeFeature/HomeBanner.scss';
 function HomePage(props) {
     const [, setDataProductFeature] = useState([])
     const [, setNewProductFeature] = useState([])
-    const [dataFeatureBlog, setDataFeatureBlog] = useState([])
+    const [, setDataFeatureBlog] = useState([])
     
     // Banner images
     const bannerImages = [
@@ -98,13 +97,7 @@ function HomePage(props) {
             <MainFeature></MainFeature>
             {/* <ProductFeature title={"Gợi ý sản phẩm"} data={dataProductRecommend}></ProductFeature> */}
             <CategoryProducts />
-            {dataFeatureBlog && dataFeatureBlog.length > 0 && (
-                <HomeBlog 
-                    data={dataFeatureBlog}
-                    title="Tin tức nổi bật"
-                    description="Những bài viết được quan tâm nhất"
-                />
-            )}
+            
         </div>
     );
 }

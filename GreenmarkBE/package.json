@@ -7,7 +7,6 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon --exec ./node_modules/.bin/babel-node src/server.js",
     "create-admin": "./node_modules/.bin/babel-node src/scripts/createAdmin.js",
-    "delete-brands": "./node_modules/.bin/babel-node src/scripts/deleteBrandsFromAllcode.js --confirm",
     "migrate-categories": "./node_modules/.bin/babel-node src/scripts/migrateCategoriesFromAllcode.js --confirm",
     "create-sequelize-meta": "node src/scripts/createSequelizeMetaTable.js",
     "migrate": "npx sequelize-cli db:migrate",

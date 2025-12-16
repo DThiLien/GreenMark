@@ -68,6 +68,7 @@ let handleCreateNewUser = (data) => {
                         image: data.avatar,
                         dob: data.dob,
                         isActiveEmail: 1,
+                        isActive: 1,
                         statusId: 'S1',
                         usertoken: '',
                     })
@@ -140,6 +141,14 @@ let updateUserData = (data) => {
                     user.genderId = data.genderId || null
                     user.phonenumber = data.phonenumber
                     user.dob = data.dob
+                    if (data.statusId !== undefined) {
+                        user.statusId = data.statusId
+                    }
+                    if (data.isActive !== undefined) {
+                        user.isActive = data.isActive === true || data.isActive === 1 || data.isActive === '1'
+                            ? 1
+                            : 0
+                    }
                     if (data.image) {
                         user.image = data.image
                     }
@@ -174,38 +183,47 @@ let handleLogin = (data) => {
             else {
                 let userData = {};
 
-                let isExist = await checkUserEmail(data.email);
+                let user = await db.User.findOne({
+                    attributes: ['email', 'roleId', 'password', 'firstName', 'lastName', 'id', 'isActive', 'statusId'],
+                    where: { email: data.email },
+                    raw: true
+                })
 
-                if (isExist === true) {
-                    let user = await db.User.findOne({
-                        attributes: ['email', 'roleId', 'password', 'firstName', 'lastName', 'id'],
-                        where: { email: data.email, statusId: 'S1' },
-                        raw: true
-                    })
-                    if (user) {
-                        let check = await bcrypt.compareSync(data.password, user.password);
-                        if (check) {
-                            userData.errCode = 0;
-                            userData.errMessage = 'Ok';
-
-                            delete user.password;
-
-                            userData.user = user;
-                            userData.accessToken = CommonUtils.encodeToken(user.id)
-                        } else {
-                            userData.errCode = 3;
-
-                            userData.errMessage = 'Wrong password';
-                        }
-                    } else {
-                        userData.errCode = 2;
-                        userData.errMessage = 'User not found!'
-                    }
-                } else {
+                if (!user) {
                     userData.errCode = 1;
                     userData.errMessage = `Your's email isn't exist in your system. plz try other email`
+                    resolve(userData)
+                    return
                 }
-                resolve(userData)
+
+                if (user.isActive === false || user.isActive === 0) {
+                    userData.errCode = 5;
+                    userData.errMessage = 'Tài khoản đang bị khóa hoạt động, vui lòng liên hệ admin để mở'
+                    resolve(userData)
+                    return
+                }
+
+                if (user.statusId && user.statusId !== 'S1') {
+                    userData.errCode = 2;
+                    userData.errMessage = 'Tài khoản đang bị khóa hoạt động, vui lòng liên hệ admin để mở'
+                    resolve(userData)
+                    return
+                }
+
+                let check = await bcrypt.compareSync(data.password, user.password);
+                if (check) {
+                    userData.errCode = 0;
+                    userData.errMessage = 'Ok';
+
+                    delete user.password;
+
+                    userData.user = user;
+                    userData.accessToken = CommonUtils.encodeToken(user.id)
+                } else {
+                    userData.errCode = 3;
+                    userData.errMessage = 'Wrong password';
+                }
+                resolve(userData);
             }
 
 
@@ -254,38 +272,79 @@ let getAllUser = (data) => {
     return new Promise(async (resolve, reject) => {
         try {
             let objectFilter = {
-                where: { statusId: 'S1' },
+                where: {},
                 attributes: {
                     exclude: ['password']
+                    // Include image explicitly
                 },
                 include: [
                     { model: db.Allcode, as: 'roleData', attributes: ['value', 'code'] },
                     { model: db.Allcode, as: 'genderData', attributes: ['value', 'code'] },
                 ],
-                raw: false,
+                raw: false, // Keep as false to get model instance
                 nest: true
             }
             if (data.limit && data.offset) {
                 objectFilter.limit = +data.limit
                 objectFilter.offset = +data.offset
             }
-            if (data.keyword !== '') objectFilter.where = { ...objectFilter.where, phonenumber: { [Op.substring]: data.keyword } }
+            if (data.keyword) objectFilter.where = { ...objectFilter.where, phonenumber: { [Op.substring]: data.keyword } }
+            if (data.statusId) {
+                objectFilter.where = { ...objectFilter.where, statusId: data.statusId }
+            }
+            if (data.isActive !== undefined) {
+                const activeValue = data.isActive === '1' || data.isActive === 1 || data.isActive === true;
+                objectFilter.where = { ...objectFilter.where, isActive: activeValue };
+            }
             let res = await db.User.findAndCountAll(objectFilter)
             
             // Process users to include image and order count
             let processedUsers = []
             for (let i = 0; i < res.rows.length; i++) {
-                let user = res.rows[i].get({ plain: true })
+                // Get user instance first to access image before converting to plain
+                const userInstance = res.rows[i]
                 
-                // Keep image as base64 string (already stored as base64 in DB)
-                // Frontend will add data:image/jpeg;base64, prefix
-                if (user.image && Buffer.isBuffer(user.image)) {
-                    // If it's a Buffer, convert to base64 string
-                    user.image = user.image.toString('base64')
+                // Extract image directly from instance (before get({ plain: true }))
+                let imageData = null
+                if (userInstance.image) {
+                    try {
+                        const imageBuffer = userInstance.image
+                        const base64Regex = /^[A-Za-z0-9+/=]+$/
+
+                        // If stored as Buffer that actually contains base64 text, decode as utf8
+                        if (Buffer.isBuffer(imageBuffer)) {
+                            const utf8String = imageBuffer.toString('utf8')
+                            if (base64Regex.test(utf8String.trim())) {
+                                imageData = utf8String.trim()
+                            } else {
+                                // assume real binary
+                                imageData = imageBuffer.toString('base64')
+                            }
+                        } else if (typeof imageBuffer === 'string') {
+                            imageData = imageBuffer.trim()
+                        } else if (imageBuffer && typeof imageBuffer === 'object' && imageBuffer.data) {
+                            // Sequelize BLOB format
+                            const buffer = Buffer.from(imageBuffer.data)
+                            const utf8String = buffer.toString('utf8')
+                            if (base64Regex.test(utf8String.trim())) {
+                                imageData = utf8String.trim()
+                            } else {
+                                imageData = buffer.toString('base64')
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Error extracting image:', err, 'User ID:', userInstance.id)
+                    }
                 }
                 
-                // Get order count for this user
-                // Orders are linked through AddressUser -> OrderProduct
+                // Convert to plain object
+                let user = userInstance.get({ plain: true })
+                
+                // Set processed image
+                user.image = imageData
+                
+                // Get order stats for this user
+                // Orders are linked through AddressUser -> OrderProduct -> OrderDetail
                 let addressUsers = await db.AddressUser.findAll({
                     where: { userId: user.id },
                     attributes: ['id'],
@@ -293,16 +352,80 @@ let getAllUser = (data) => {
                 })
                 
                 let orderCount = 0
+                let totalSpend = 0
                 if (addressUsers && addressUsers.length > 0) {
                     let addressUserIds = addressUsers.map(addr => addr.id)
-                    orderCount = await db.OrderProduct.count({
+                    const orders = await db.OrderProduct.findAll({
                         where: {
                             addressUserId: { [Op.in]: addressUserIds }
-                        }
+                        },
+                        attributes: ['id', 'orderstatus', 'createdAt'],
+                        order: [['createdAt', 'DESC']],
+                        raw: true
                     })
+                    orderCount = orders.length
+
+                    if (orders.length > 0) {
+                        const orderIds = orders.map(o => o.id)
+                        const orderDetails = await db.OrderDetail.findAll({
+                            where: { orderId: { [Op.in]: orderIds } },
+                            attributes: ['orderId', 'quantity', 'realPrice', 'createdAt'],
+                            raw: true
+                        })
+
+                        // Tính tổng tiền theo đơn
+                        const totalByOrder = {}
+                        const createdAtByOrder = {}
+                        orderDetails.forEach((od) => {
+                            const qty = Number(od.quantity) || 0
+                            const price = Number(od.realPrice) || 0
+                            const amount = qty * price
+                            totalByOrder[od.orderId] = (totalByOrder[od.orderId] || 0) + amount
+
+                            // Lấy thời gian sớm nhất của OrderDetail làm thời gian đơn
+                            const detailDate = od.createdAt ? new Date(od.createdAt) : null
+                            if (detailDate && !isNaN(detailDate.getTime())) {
+                                if (!createdAtByOrder[od.orderId] || detailDate < createdAtByOrder[od.orderId]) {
+                                    createdAtByOrder[od.orderId] = detailDate
+                                }
+                            }
+                        })
+
+                        totalSpend = Object.values(totalByOrder).reduce((a, b) => a + b, 0)
+
+                        // Lấy 5 đơn gần nhất để hiển thị
+                        // Map kèm thời gian chuẩn hóa, sau đó sort theo thời gian mới nhất
+                        const orderWithDate = orders.map(o => {
+                            const orderDate = createdAtByOrder[o.id] || o.createdAt
+                            const timeValue = orderDate ? new Date(orderDate).getTime() : 0
+                            return {
+                                code: `#${String(o.id).padStart(6, '0')}`,
+                                date: orderDate,
+                                status: o.orderstatus,
+                                total: totalByOrder[o.id] || 0,
+                                _timeValue: timeValue
+                            }
+                        })
+
+                        const sortedOrders = orderWithDate
+                            .sort((a, b) => (b._timeValue || 0) - (a._timeValue || 0))
+                        user.recentOrders = sortedOrders
+                            .slice(0, 5)
+                            .map(({ _timeValue, ...rest }) => rest)
+
+                        // Thời gian đơn hàng gần nhất (phục vụ ô thống kê)
+                        user.lastOrderDate = sortedOrders[0]?._timeValue
+                            ? new Date(sortedOrders[0]._timeValue)
+                            : null
+                    } else {
+                        user.recentOrders = []
+                        user.lastOrderDate = null
+                    }
                 }
                 
                 user.orderCount = orderCount
+                user.totalSpend = totalSpend
+                user.averageValue = orderCount > 0 ? Math.round(totalSpend / orderCount) : 0
                 processedUsers.push(user)
             }
             
@@ -328,7 +451,7 @@ let getDetailUserById = (userid) => {
                 })
             } else {
                 let res = await db.User.findOne({
-                    where: { id: userid, statusId: 'S1' },
+                    where: { id: userid },
                     attributes: {
                         exclude: ['password']
                     },

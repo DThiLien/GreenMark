@@ -1,5 +1,5 @@
 import React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useFetchAllcode } from '../../customize/fetch';
@@ -7,25 +7,57 @@ import CommonUtils from '../../../utils/CommonUtils';
 import './AddProduct.scss';
 import Lightbox from 'react-image-lightbox';
 import 'react-image-lightbox/style.css';
-import { CreateNewProduct } from '../../../services/userService';
+import { CreateNewProduct, getAllCategoryService } from '../../../services/userService';
 import MarkdownIt from 'markdown-it';
 import MdEditor from 'react-markdown-editor-lite';
 import 'react-markdown-editor-lite/lib/index.css';
 const AddProduct = (props) => {
 
     const mdParser = new MarkdownIt();
-    const { data: dataBrand } = useFetchAllcode('BRAND');
     const { data: dataCategory } = useFetchAllcode('CATEGORY')
     const { data: dataSize } = useFetchAllcode('SIZE')
+    const [categories, setCategories] = useState([]);
+    const [classifications, setClassifications] = useState([]);
     const [inputValues, setInputValues] = useState({
-        brandId: '', categoryId: '', name: '', shortdescription: '', description: '',
+        categoryId: '', name: '', shortdescription: '', description: '',
         madeby: '', material: '', width: '', height: '', sizeId: '',  originalPrice: '', discountPrice: '',
-        image: '', imageReview: '', isOpen: false, nameDetail: '', contentHTML: '', contentMarkdown: '', weight: ''
+        image: '', imageReview: '', isOpen: false, nameDetail: '', contentHTML: '', contentMarkdown: '', weight: '',
+        brand: '', origin: '', classificationId: ''
     });
 
-    if (dataBrand && dataBrand.length > 0 && inputValues.brandId === '' && dataCategory && dataCategory.length > 0 && inputValues.categoryId === '' && dataSize && dataSize.length > 0 && inputValues.sizeId === '') {
+    useEffect(() => {
+        const loadCategories = async () => {
+            try {
+                let res = await getAllCategoryService();
+                if (res && res.errCode === 0) {
+                    setCategories(res.data || []);
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        };
+        loadCategories();
+    }, []);
 
-        setInputValues({ ...inputValues, brandId: dataBrand[0].code, categoryId: dataCategory[0].code, sizeId: dataSize[0].code })
+    useEffect(() => {
+        // Load classifications when category changes
+        if (inputValues.categoryId && categories.length > 0) {
+            const selectedCategory = categories.find(c => c.id === parseInt(inputValues.categoryId) || c.code === inputValues.categoryId);
+            if (selectedCategory && selectedCategory.classifications) {
+                setClassifications(selectedCategory.classifications || []);
+            } else {
+                setClassifications([]);
+            }
+            // Reset classificationId when category changes
+            setInputValues({ ...inputValues, classificationId: '' });
+        } else {
+            setClassifications([]);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [inputValues.categoryId, categories]);
+
+    if (dataCategory && dataCategory.length > 0 && inputValues.categoryId === '' && dataSize && dataSize.length > 0 && inputValues.sizeId === '') {
+        setInputValues({ ...inputValues, categoryId: dataCategory[0].code, sizeId: dataSize[0].code })
     }
     const handleOnChange = event => {
         const { name, value } = event.target;
@@ -60,18 +92,18 @@ const AddProduct = (props) => {
             categoryId: inputValues.categoryId,
             madeby: inputValues.madeby,
             material: inputValues.material,
-            brandId: inputValues.brandId,
             width: inputValues.width,
             height: inputValues.height,
             sizeId: inputValues.sizeId,
- 
             originalPrice: inputValues.originalPrice,
             discountPrice: inputValues.discountPrice,
             image: inputValues.image,
             nameDetail: inputValues.nameDetail,
             contentMarkdown: inputValues.contentMarkdown,
             contentHTML: inputValues.contentHTML,
-            weight: inputValues.weight
+            weight: inputValues.weight,
+            brand: inputValues.brand,
+            origin: inputValues.origin
         })
         if (res && res.errCode === 0) {
             toast.success("Tạo mới sản phẩm thành công!")
@@ -82,11 +114,9 @@ const AddProduct = (props) => {
                 categoryId: '',
                 madeby: '',
                 material: '',
-                brandId: '',
                 height: '',
                 width: '',
                 sizeId: '',
-             
                 originalPrice: '',
                 discountPrice: '',
                 image: '',
@@ -94,7 +124,10 @@ const AddProduct = (props) => {
                 nameDetail: '',
                 contentHTML: '',
                 contenMarkdown: '',
-                weight: ''
+                weight: '',
+                brand: '',
+                origin: '',
+                classificationId: ''
             })
         } else {
             toast.error(res.errMessage)
@@ -125,6 +158,16 @@ const AddProduct = (props) => {
                                 <input type="text" value={inputValues.name} name="name" onChange={(event) => handleOnChange(event)} className="form-control" id="inputEmail4" />
                             </div>
                             <div className="form-group col-md-4">
+                                <label htmlFor="inputPassword4">Thương hiệu</label>
+                                <input type="text" value={inputValues.brand} name="brand" onChange={(event) => handleOnChange(event)} className="form-control" id="inputPassword4" placeholder="Nhập thương hiệu" />
+                            </div>
+                            <div className="form-group col-md-4">
+                                <label htmlFor="inputPassword4">Xuất xứ</label>
+                                <input type="text" value={inputValues.origin} name="origin" onChange={(event) => handleOnChange(event)} className="form-control" id="inputPassword4" placeholder="Nhập xuất xứ" />
+                            </div>
+                        </div>
+                        <div className="form-row">
+                            <div className="form-group col-md-4">
                                 <label htmlFor="inputPassword4">Chất liệu</label>
                                 <input type="text" value={inputValues.material} name="material" onChange={(event) => handleOnChange(event)} className="form-control" id="inputPassword4" />
                             </div>
@@ -137,28 +180,42 @@ const AddProduct = (props) => {
                             <div className="form-group col-md-6">
                                 <label htmlFor="inputEmail4">Danh mục sản phẩm</label>
                                 <select value={inputValues.categoryId} name="categoryId" onChange={(event) => handleOnChange(event)} id="inputState" className="form-control">
-                                    {dataCategory && dataCategory.length > 0 &&
-                                        dataCategory.map((item, index) => {
+                                    <option value="">Vui lòng chọn</option>
+                                    {categories && categories.length > 0 &&
+                                        categories.map((item, index) => {
                                             return (
-                                                <option key={index} value={item.code}>{item.value}</option>
+                                                <option key={index} value={item.id}>{item.name}</option>
                                             )
                                         })
                                     }
                                 </select>
                             </div>
                             <div className="form-group col-md-6">
-                                <label htmlFor="inputPassword4">Nhãn hàng</label>
-                                <select value={inputValues.brandId} name="brandId" onChange={(event) => handleOnChange(event)} id="inputState" className="form-control">
-                                    {dataBrand && dataBrand.length > 0 &&
-                                        dataBrand.map((item, index) => {
+                                <label htmlFor="inputClassification">Phân loại</label>
+                                <select 
+                                    value={inputValues.classificationId} 
+                                    name="classificationId" 
+                                    onChange={(event) => handleOnChange(event)} 
+                                    id="inputClassification" 
+                                    className="form-control"
+                                    disabled={!inputValues.categoryId || classifications.length === 0}
+                                >
+                                    <option value="">Vui lòng chọn</option>
+                                    {classifications && classifications.length > 0 &&
+                                        classifications.map((item, index) => {
                                             return (
-                                                <option key={index} value={item.code}>{item.value}</option>
+                                                <option key={index} value={item.id}>{item.name}</option>
                                             )
                                         })
                                     }
                                 </select>
+                                {!inputValues.categoryId && (
+                                    <small className="form-text text-muted">Vui lòng chọn danh mục trước</small>
+                                )}
+                                {inputValues.categoryId && classifications.length === 0 && (
+                                    <small className="form-text text-muted">Danh mục này chưa có phân loại</small>
+                                )}
                             </div>
-
                         </div>
                         <div className="form-group">
                             <label htmlFor="inputAddress">Mô tả sản phẩm</label>

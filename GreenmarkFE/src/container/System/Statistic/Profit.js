@@ -1,13 +1,11 @@
 import React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getStatisticProfit } from "../../../services/userService";
-// import DatePicker from '../../../component/input/DatePicker';
-import { toast } from "react-toastify";
-import { Link, useParams } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import CommonUtils from "../../../utils/CommonUtils";
 import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
+import { Link } from "react-router-dom";
 
 const Profit = (props) => {
   const [dataOrder, setdataOrder] = useState([]);
@@ -20,12 +18,12 @@ const Profit = (props) => {
 
   let handleOnclick = async () => {
     let res = await getStatisticProfit({
-      oneDate: type == "day" ? startDate : DateTime,
+      oneDate: type === "day" ? startDate : DateTime,
       twoDate: endDate,
       type: type,
     });
     let sumPrice = 0;
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       setdataOrder(res.data);
       let arrayObject = [];
       res.data.forEach((item) => {
@@ -41,7 +39,7 @@ const Profit = (props) => {
             .format("DD/MM/YYYY HH:mm:ss"),
           codeVoucher: item.voucherData.codeVoucher,
           paymentType:
-            item.isPaymentOnlien == 0
+            item.isPaymentOnlien === 0
               ? "Thanh toán tiền mặt"
               : "Thanh toán online",
           statusOrder: item.statusOrderData.value,
@@ -87,7 +85,7 @@ const Profit = (props) => {
               </div>
             </div>
             <div className="form-row">
-              {type == "day" && (
+              {type === "day" && (
                 <>
                   <div className="form-group col-md-2">
                     <DatePicker
@@ -119,7 +117,7 @@ const Profit = (props) => {
                   </div>
                 </>
               )}
-              {type == "year" && (
+              {type === "year" && (
                 <>
                   <div className="form-group col-md-2">
                     <label htmlFor="inputCity">Chọn năm</label>
@@ -199,7 +197,7 @@ const Profit = (props) => {
                         </td>
                         <td>{item.voucherData.codeVoucher}</td>
                         <td>
-                          {item.isPaymentOnlien == 0
+                          {item.isPaymentOnlien === 0
                             ? "Thanh toán tiền mặt"
                             : "Thanh toán online"}
                         </td>

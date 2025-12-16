@@ -1,5 +1,5 @@
 import React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
@@ -20,7 +20,7 @@ const AddProductDetail = (props) => {
 
     if (dataSize && dataSize.length > 0 && inputValues.sizeId === '') {
 
-        setInputValues({ ...inputValues, ["sizeId"]: dataSize[0].code })
+        setInputValues({ ...inputValues, sizeId: dataSize[0].code })
     }
     const handleOnChange = event => {
         const { name, value } = event.target;
@@ -44,7 +44,7 @@ const AddProductDetail = (props) => {
     let openPreviewImage = () => {
         if (!inputValues.imageReview) return;
 
-        setInputValues({ ...inputValues, ["isOpen"]: true })
+        setInputValues({ ...inputValues, isOpen: true })
     }
     let handleSaveProductDetail = async () => {
 
@@ -65,18 +65,16 @@ const AddProductDetail = (props) => {
             toast.success("Tạo mới loại sản phẩm thành công!")
             setInputValues({
                 ...inputValues,
-
-                ["width"]: '',
-                ["height"]: '',
-                ["description"]: '',
-                ["sizeId"]: '',
-               
-                ["originalPrice"]: '',
-                ["discountPrice"]: '',
-                ["image"]: '',
-                ["imageReview"]: '',
-                ["nameDetail"]: '',
-                ["weight"]: '',
+                width: '',
+                height: '',
+                description: '',
+                sizeId: '',
+                originalPrice: '',
+                discountPrice: '',
+                image: '',
+                imageReview: '',
+                nameDetail: '',
+                weight: '',
             })
         } else {
             toast.error(res.errMessage)
@@ -159,7 +157,7 @@ const AddProductDetail = (props) => {
             </div>
             {inputValues.isOpen === true &&
                 <Lightbox mainSrc={inputValues.imageReview}
-                    onCloseRequest={() => setInputValues({ ...inputValues, ["isOpen"]: false })}
+                    onCloseRequest={() => setInputValues({ ...inputValues, isOpen: false })}
                 />
             }
         </div>

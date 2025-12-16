@@ -2,7 +2,6 @@ import React from "react";
 import { useEffect, useState } from "react";
 import {
   createNewTypeVoucherService,
-  getDetailTypeVoucherByIdService,
   updateTypeVoucherService,
 } from "../../../services/userService";
 
@@ -10,10 +9,9 @@ import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
 import "react-toastify/dist/ReactToastify.css";
 import { useFetchAllcode } from "../../customize/fetch";
-import moment from "moment";
 const AddTypeVoucher = (props) => {
   const { data: dataTypeVoucher } = useFetchAllcode("DISCOUNT");
-  const [isActionADD, setisActionADD] = useState(true);
+  const [isActionADD] = useState(true);
 
   const { id } = useParams();
   const [inputValues, setInputValues] = useState({
@@ -27,10 +25,10 @@ const AddTypeVoucher = (props) => {
     dataTypeVoucher.length > 0 &&
     inputValues.typeVoucher === ""
   ) {
-    setInputValues({
-      ...inputValues,
-      ["typeVoucher"]: dataTypeVoucher[0].code,
-    });
+      setInputValues({
+        ...inputValues,
+        typeVoucher: dataTypeVoucher[0].code,
+      });
   }
 
   const handleOnChange = (event) => {
@@ -49,10 +47,10 @@ const AddTypeVoucher = (props) => {
         toast.success("Thêm loại voucher thành công");
         setInputValues({
           ...inputValues,
-          ["typeVoucher"]: "",
-          ["value"]: "",
-          ["maxValue"]: "",
-          ["minValue"]: "",
+          typeVoucher: "",
+          value: "",
+          maxValue: "",
+          minValue: "",
         });
       } else if (res && res.errCode === 2) {
         toast.error(res.errMessage);

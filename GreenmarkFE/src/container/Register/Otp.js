@@ -15,9 +15,7 @@ const Otp = (props) => {
             fetchOtp()
 
         }
-
-
-
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.dataUser])
     let configureCaptcha = () => {
 
@@ -62,7 +60,7 @@ const Otp = (props) => {
 
         await window.confirmationResult.confirm(code).then((result) => {
             // User signed in successfully.
-            const user = result.user;
+            // const user = result.user;
             toast.success("Đã xác minh số điện thoại !")
             let createUser = async () => {
                 let res = await createNewUser({
@@ -126,7 +124,7 @@ const Otp = (props) => {
             <div className="container d-flex justify-content-center align-items-center container_Otp">
                 <div className="card text-center">
                     <div className="card-header p-5">
-                        <img src="https://raw.githubusercontent.com/Rustcodeweb/OTP-Verification-Card-Design/main/mobile.png" />
+                        <img src="https://raw.githubusercontent.com/Rustcodeweb/OTP-Verification-Card-Design/main/mobile.png" alt="OTP verification" />
                         <h5 style={{ color: '#fff' }} className="mb-2">XÁC THỰC OTP</h5>
                         <div>
                             <small>Mã đã được gửi tới sdt {props.dataUser && props.dataUser.phonenumber}</small>
@@ -143,7 +141,7 @@ const Otp = (props) => {
                     <div>
                         <small>
                             Bạn không nhận được Otp ?
-                            <a onClick={() => resendOTP()} style={{ color: '#3366FF' }} className="text-decoration-none ml-2">Gửi lại</a>
+                            <button type="button" onClick={() => resendOTP()} style={{ color: '#3366FF', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }} className="text-decoration-none ml-2">Gửi lại</button>
                         </small>
                     </div>
                     <div className="mt-3 mb-5">

@@ -7,7 +7,6 @@ import 'react-image-lightbox/style.css';
 import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
-import moment from 'moment';
 import { useFetchAllcode } from '../../customize/fetch';
 import MarkdownIt from 'markdown-it';
 import MdEditor from 'react-markdown-editor-lite';
@@ -22,7 +21,21 @@ const AddBlog = (props) => {
     });
     if (dataSubject && dataSubject.length > 0 && inputValues.subjectId === '') {
 
-        setInputValues({ ...inputValues, ["subjectId"]: dataSubject[0].code })
+        setInputValues({ ...inputValues, subjectId: dataSubject[0].code })
+    }
+    let setStateBlog = (data) => {
+        setInputValues({
+            ...inputValues,
+            title: data.title,
+            shortdescription: data.shortdescription,
+            image: data.image,
+            imageReview: data.image,
+            isActionADD: false,
+            contentMarkdown: data.contentMarkdown,
+            contentHTML: data.contentHTML,
+            subjectId: data.subjectId,
+        })
+
     }
     useEffect(() => {
         if (id) {
@@ -34,22 +47,8 @@ const AddBlog = (props) => {
             }
             fetchBlog();
         }
-
-    }, [])
-    let setStateBlog = (data) => {
-        setInputValues({
-            ...inputValues,
-            ["title"]: data.title,
-            ["shortdescription"]: data.shortdescription,
-            ["image"]: data.image,
-            ["imageReview"]: data.image,
-            ["isActionADD"]: false,
-            ["contentMarkdown"]: data.contentMarkdown,
-            ["contentHTML"]: data.contentHTML,
-            ["subjectId"]: data.subjectId,
-        })
-
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id])
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });
@@ -64,14 +63,14 @@ const AddBlog = (props) => {
         else {
             let base64 = await CommonUtils.getBase64(file);
             let objectUrl = URL.createObjectURL(file)
-            setInputValues({ ...inputValues, ["image"]: base64, ["imageReview"]: objectUrl })
+            setInputValues({ ...inputValues, image: base64, imageReview: objectUrl })
 
         }
     }
     let openPreviewImage = () => {
         if (!inputValues.imageReview) return;
 
-        setInputValues({ ...inputValues, ["isOpen"]: true })
+        setInputValues({ ...inputValues, isOpen: true })
     }
     let handleSaveBlog = async () => {
         if (inputValues.isActionADD === true) {
@@ -105,7 +104,7 @@ const AddBlog = (props) => {
     let handleEditorChange = ({ html, text }) => {
         setInputValues({
             ...inputValues,
-            ["content"]: text,
+            content: text,
         })
     }
     return (
@@ -165,7 +164,7 @@ const AddBlog = (props) => {
             </div>
             {inputValues.isOpen === true &&
                 <Lightbox mainSrc={inputValues.imageReview}
-                    onCloseRequest={() => setInputValues({ ...inputValues, ["isOpen"]: false })}
+                    onCloseRequest={() => setInputValues({ ...inputValues, isOpen: false })}
                 />
             }
         </div>

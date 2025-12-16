@@ -2,11 +2,6 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 import {
-  BrowserRouter as Router,
-  Switch,
-  Route,
-  Link,
-  Redirect,
   useParams,
 } from "react-router-dom";
 import "./OrderUser.scss";
@@ -14,7 +9,6 @@ import {
   getAllOrdersByUser,
   updateStatusOrderService,
 } from "../../services/userService";
-import { concat } from "lodash";
 import CommonUtils from "../../utils/CommonUtils";
 
 // Danh sách trạng thái đơn hàng
@@ -34,11 +28,11 @@ function OrderUser(props) {
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
   const dataStatusOrder = ORDER_STATUS_LIST; // Sử dụng danh sách trạng thái hardcode
-  let price = 0;
   const [searchKeyword, setSearchKeyword] = useState("");
   useEffect(() => {
     loadDataOrder();
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadDataOrder]);
 
   useEffect(() => {
     let filtered = DataOrder;
@@ -46,11 +40,11 @@ function OrderUser(props) {
     // Filter by status
     if (selectedStatus !== "ALL") {
       if (selectedStatus === "PAID") {
-        filtered = filtered.filter((order) => order.isPaymentOnlien == 1);
+        filtered = filtered.filter((order) => order.isPaymentOnlien === 1);
       } else {
         filtered = filtered.filter((order) => {
           return (
-            order.isPaymentOnlien == 0 &&
+            order.isPaymentOnlien === 0 &&
             order.statusOrderData &&
             order.statusOrderData.code === selectedStatus
           );
@@ -102,21 +96,55 @@ function OrderUser(props) {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isStatusDropdownOpen]);
+  // Chuẩn hóa dữ liệu trả về từ API (hỗ trợ nhiều cấu trúc)
+  const normalizeOrders = (responseData) => {
+    if (!responseData) return [];
+
+    // Trường hợp backend trả về mảng địa chỉ, mỗi địa chỉ có mảng order
+    if (Array.isArray(responseData)) {
+      const withOrderKey = responseData.filter(
+        (item) => Array.isArray(item?.order) && item.order.length > 0
+      );
+      if (withOrderKey.length > 0) {
+        return withOrderKey.flatMap((item) => item.order || []);
+      }
+
+      // Trường hợp backend trả thẳng mảng đơn hàng (orderDetail/orderDetails/id/orderstatus/totalPayment)
+      const looksLikeOrder =
+        responseData.length > 0 &&
+        (responseData[0].orderDetail ||
+          responseData[0].orderDetails ||
+          responseData[0].order_details ||
+          responseData[0].items ||
+          responseData[0].orderstatus ||
+          responseData[0].totalPayment ||
+          responseData[0].id);
+      if (looksLikeOrder) return responseData;
+    }
+
+    // Trường hợp dữ liệu bọc trong object
+    if (responseData.orders && Array.isArray(responseData.orders)) {
+      return responseData.orders;
+    }
+    if (responseData.data && Array.isArray(responseData.data)) {
+      return normalizeOrders(responseData.data);
+    }
+    if (responseData.addressUser && Array.isArray(responseData.addressUser)) {
+      return normalizeOrders(responseData.addressUser);
+    }
+
+    return [];
+  };
+
   let loadDataOrder = () => {
     if (id) {
       let fetchOrder = async () => {
         try {
           let order = await getAllOrdersByUser(id);
           console.log("getAllOrdersByUser response:", order);
-          if (order && order.errCode == 0 && order.data) {
-            let orderArray = [];
-            for (let i = 0; i < order.data.length; i++) {
-              if (order.data[i].order && order.data[i].order.length > 0) {
-                orderArray = concat(orderArray, order.data[i].order);
-              }
-            }
-            console.log("order.data[0] sample:", order.data[0]);
-            console.log("orderArray sample:", orderArray[0]);
+          if (order && order.errCode == 0) {
+            const orderArray = normalizeOrders(order.data);
+            console.log("order sample:", orderArray[0]);
             setDataOrder(orderArray);
             console.log("Đã load", orderArray.length, "đơn hàng từ database");
           } else {
@@ -141,7 +169,7 @@ function OrderUser(props) {
       statusId: "S7",
       dataOrder: data,
     });
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       toast.success("Hủy đơn hàng thành công");
       loadDataOrder();
     }
@@ -151,7 +179,7 @@ function OrderUser(props) {
       id: orderId,
       statusId: "S6",
     });
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       toast.success("Đã nhận đơn hàng");
       loadDataOrder();
     }
@@ -185,6 +213,18 @@ function OrderUser(props) {
   const formatOrderId = (id) => {
     if (!id) return "";
     return `FH${String(id).padStart(6, "0")}`;
+  };
+
+  const toNumber = (value) => {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
+  };
+
+  // Chuẩn hóa ảnh về dạng data URI
+  const normalizeImage = (img) => {
+    if (!img) return "";
+    if (typeof img !== "string") return "";
+    return img.startsWith("data:") ? img : `data:image/jpeg;base64,${img}`;
   };
 
 
@@ -262,17 +302,28 @@ function OrderUser(props) {
               let discountAmount = 0;
 
               // Calculate order totals
-              if (item.orderDetail && item.orderDetail.length > 0) {
-                item.orderDetail.forEach((detail) => {
-                  const qty = detail.quantity || 0;
-                  // Ưu tiên lấy giá từ productId.products nếu có
-                  const unitPrice =
-                    detail.product?.price ||
-                    detail.productId?.products?.price ||
-                    detail.productDetail?.discountPrice ||
-                    detail.price ||
-                    0;
-                  orderPrice += qty * unitPrice;
+              const detailsForSum =
+                item.orderDetail ||
+                item.orderDetails ||
+                item.order_details ||
+                item.items ||
+                item.order ||
+                [];
+              if (detailsForSum && detailsForSum.length > 0) {
+                detailsForSum.forEach((detail) => {
+                  const qty = toNumber(detail.quantity);
+                  const unitPriceNum = toNumber(
+                    detail.unitPrice ??
+                    detail.realPrice ??
+                    detail.productDetail?.discountPrice ??
+                    detail.productDetail?.originalPrice ??
+                    detail.product?.discountPrice ??
+                    detail.product?.originalPrice ??
+                    detail.product?.price ??
+                    detail.productId?.products?.price ??
+                    detail.price
+                  );
+                  orderPrice += qty * unitPriceNum;
                   totalQuantity += qty;
                 });
               }
@@ -335,27 +386,36 @@ function OrderUser(props) {
                           {details.map((detail, detailIndex) => {
                             // Lấy thông tin sản phẩm từ nhiều nguồn khả dĩ
                             const productData =
-                              detail.productId?.products ||
                               detail.product ||
+                              detail.productId?.products ||
                               {};
-                            const qty = detail.quantity || 0;
+                            const qty = toNumber(detail.quantity);
                             const unitPrice =
-                              productData.price ||
-                              detail.productDetail?.discountPrice ||
-                              detail.price ||
-                              0;
-                            let productImage =
-                              productData.image ||
-                              detail.productImage?.[0]?.image ||
-                              detail.displayImage ||
-                              "";
-                            if (productImage && !productImage.startsWith("data:")) {
-                              productImage = `data:image/jpeg;base64,${productImage}`;
-                            }
+                              toNumber(
+                                detail.unitPrice ??
+                                detail.realPrice ??
+                                productData.discountPrice ??
+                                productData.originalPrice ??
+                                productData.price ??
+                                detail.productDetail?.discountPrice ??
+                                detail.productDetail?.originalPrice ??
+                                detail.price
+                              );
+                            // Ưu tiên displayImage từ backend, sau đó đến product.image
+                            const productImage =
+                              normalizeImage(
+                                detail.displayImage ||
+                                productData.image ||
+                                detail.productImage?.[0]?.image ||
+                                detail.productDetailImage?.[0]?.image ||
+                                ""
+                              );
+                            // Ưu tiên productName từ backend, sau đó đến product.name
                             const productName =
+                              detail.productName ||
                               productData.name ||
                               detail.product?.name ||
-                              detail.productName ||
+                              detail.productDetail?.nameDetail ||
                               "Sản phẩm";
                             return (
                               <div
@@ -469,9 +529,9 @@ function OrderUser(props) {
 
                     {/* Action Buttons */}
                     <div className="order-actions">
-                      {(item.statusId == "PENDING" ||
-                        item.statusId == "CONFIRMED") &&
-                        item.isPaymentOnlien == 0 && (
+                      {(item.statusId === "PENDING" ||
+                        item.statusId === "CONFIRMED") &&
+                        item.isPaymentOnlien === 0 && (
                           <button
                             className="btn-cancel-order"
                             onClick={() => handleCancelOrder(item)}

@@ -1,17 +1,12 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
 import { getAllProductDetailByIdService, DeleteProductDetailService } from '../../../../services/userService';
-import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PAGINATION } from '../../../../utils/constant';
 import ReactPaginate from 'react-paginate';
 import CommonUtils from '../../../../utils/CommonUtils';
 import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
     Link,
-    Redirect,
     useParams
 } from "react-router-dom";
 
@@ -22,12 +17,12 @@ const ManageProductDetail = () => {
     const [count, setCount] = useState('')
     const [numberPage, setnumberPage] = useState('')
     useEffect(() => {
-
         let fetchProductDetail = async () => {
             await loadProductDetail()
         }
         fetchProductDetail()
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loadProductDetail])
     let loadProductDetail = async () => {
         let arrData = await getAllProductDetailByIdService({
 

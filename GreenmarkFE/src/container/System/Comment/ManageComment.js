@@ -6,13 +6,6 @@ import { toast } from 'react-toastify';
 import { PAGINATION } from '../../../utils/constant';
 import ReactPaginate from 'react-paginate';
 import CommonUtils from '../../../utils/CommonUtils';
-import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect
-} from "react-router-dom";
 
 const ManageComment = () => {
   
@@ -83,7 +76,7 @@ const ManageComment = () => {
             offset: '',
            
         })
-        if(res && res.errCode == 0){
+        if(res && res.errCode === 0){
             await CommonUtils.exportExcel(res.data,"Danh sách đánh giá","ListComment")
         }
        
@@ -135,7 +128,7 @@ const ManageComment = () => {
                                                 <td>{item.star}</td>
                                               
                                                 <td>
-                                                    <a href="#" onClick={(event) => handleBanComment(event, item.id)} >Delete</a>
+                                                    <button type="button" onClick={(event) => handleBanComment(event, item.id)} style={{ background: 'none', border: 'none', color: '#007bff', cursor: 'pointer', textDecoration: 'underline' }}>Delete</button>
                                                 </td>
                                             </tr>
                                         )

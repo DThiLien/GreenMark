@@ -202,18 +202,18 @@ const StatusCellComponent = ({ order, handleStatusUpdate, allStatuses }) => {
 
   // Hiển thị chỉ báo 'Đã thanh toán' nếu thanh toán online và chưa kết thúc
   const showPaidBadge =
-    order.isPaymentOnlien == 1 &&
+    order.isPaymentOnlien === 1 &&
     !["COMPLETED", "CANCELLED", "REJECTED"].includes(dbCode);
 
   // Quyết định có dùng dropdown hay không:
   // - chỉ dùng dropdown khi label nằm trong DROPDOWN_STATUSES
-  // - nhưng nếu DB code là PENDING và đã thanh toán online (isPaymentOnlien==1),
+  // - nhưng nếu DB code là PENDING và đã thanh toán online (isPaymentOnlien===1),
   //   thì *không* hiển thị dropdown theo yêu cầu
   const isDropdownCandidate = DROPDOWN_STATUSES.includes(
     dbStatusValue.toLowerCase()
   );
   const hideDropdownWhenPaidPending =
-    dbCode === "PENDING" && order.isPaymentOnlien == 1;
+    dbCode === "PENDING" && order.isPaymentOnlien === 1;
   const isDropdown = isDropdownCandidate && !hideDropdownWhenPaidPending;
 
   // Lọc danh sách trạng thái cho Dropdown

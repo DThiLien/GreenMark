@@ -3,7 +3,6 @@ import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
 import CommonUtils from '../../../utils/CommonUtils';
 import { toast } from 'react-toastify';
 import { createNewBlogrService, updateBlogService, getDetailBlogByIdService } from '../../../services/userService';
-import { useFetchAllcode } from '../../customize/fetch';
 
 const AddBlogModal = (props) => {
     const { isOpen, toggle, className, onSave, editBlogId } = props;

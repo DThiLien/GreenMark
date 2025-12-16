@@ -1,24 +1,16 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
 import { getStatisticStockProduct } from '../../../services/userService';
-import moment from 'moment';
-import { toast } from 'react-toastify';
 import { PAGINATION } from '../../../utils/constant';
 import ReactPaginate from 'react-paginate';
 import CommonUtils from '../../../utils/CommonUtils';
-import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 const StockProduct = () => {
 
     const [dataStockProduct, setdataStockProduct] = useState([])
     console.log(dataStockProduct)
     const [count, setCount] = useState('')
-    const [numberPage, setnumberPage] = useState('')
+    const [, setnumberPage] = useState('')
 
 
     useEffect(() => {
@@ -64,7 +56,7 @@ const StockProduct = () => {
             offset: '',
 
         })
-        if (res && res.errCode == 0) {
+        if (res && res.errCode === 0) {
             await CommonUtils.exportExcel(res.data, "Danh sách sản phẩm tồn kho", "ListOrder")
         }
 
@@ -94,7 +86,6 @@ const StockProduct = () => {
                                     <th>STT</th>
                                     <th>Tên sản phẩm</th>
                                     <th>Danh mục</th>
-                                    <th>Nhãn hàng</th>
                                     <th>Chất liệu</th>
                                     <th>Số lượng tồn</th>
                                 </tr>
@@ -110,7 +101,6 @@ const StockProduct = () => {
                                                 <td>{index}</td>
                                                 <td>{name}</td>
                                                 <td>{item.productdData.categoryData.value}</td>
-                                                <td>{item.productdData.brandData.value}</td>
                                                 <td>{item.productdData.material}</td>
                                                 <td>{item.stock}</td>
                                             </tr>

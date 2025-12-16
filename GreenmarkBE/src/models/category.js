@@ -7,6 +7,12 @@ module.exports = (sequelize, DataTypes) => {
         static associate(models) {
             Category.hasMany(models.Product, { foreignKey: 'categoryId', as: 'categoryData' })
             Category.hasMany(models.Classification, { foreignKey: 'categoryId', as: 'classificationData' })
+            Category.belongsToMany(models.Voucher, { 
+                through: models.VoucherCategory, 
+                foreignKey: 'categoryId', 
+                as: 'vouchers' 
+            });
+            Category.hasMany(models.VoucherCategory, { foreignKey: 'categoryId', as: 'voucherCategories' });
         }
     };
     Category.init({

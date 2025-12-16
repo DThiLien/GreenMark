@@ -1,19 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import FormSearch from '../Search/FormSearch';
-import ItemCategory from './ItemCategory';
 import SpecialItemBlog from './SpecialItemBlog'
 function RightBlog(props) {
-    const [dataCategory, setdataCategory] = useState([])
-    const [activeLinkId, setactiveLinkId] = useState('')
     const [dataFeatureBlog, setdataFeatureBlog] = useState([])
     useEffect(() => {
-        if (props.data) {
-            setdataCategory(props.data)
-        }
         if (props.dataFeatureBlog) {
             setdataFeatureBlog(props.dataFeatureBlog)
         }
-    }, [props.data, props.dataFeatureBlog])
+    }, [props.dataFeatureBlog])
 
 
     return (

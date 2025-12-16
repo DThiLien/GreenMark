@@ -170,7 +170,7 @@ const Header = props => {
                     <div className="header-top-content">
                         {/* Logo and Brand Name */}
                         <NavLink to="/" className="header-logo-section">
-                            <img src="/resources/img/Logo.svg" alt="Logo" className="header-logo-img" />
+                            <img src="/resources/img/Logo.png" alt="Logo" className="header-logo-img" />
                             
                         </NavLink>
 
@@ -188,7 +188,7 @@ const Header = props => {
                         <div className="header-language dropdown">
                             <div className="language-selector">
                                 <img 
-                                    src="https://flagcdn.com/w20/vn.png" 
+                                    src="../../resources/img/FlagVN.png" 
                                     alt="Vietnam flag" 
                                     className="flag-icon"
                                 />
@@ -198,7 +198,7 @@ const Header = props => {
                             <div className="language-dropdown-menu">
                                 <div className="language-option active">
                                     <img 
-                                        src="https://flagcdn.com/w20/vn.png" 
+                                        src="../../resources/img/FlagVN.png" 
                                         alt="Vietnam flag" 
                                         className="flag-icon"
                                     />
@@ -431,7 +431,7 @@ const Header = props => {
                                 </li>
                                 <li className="nav-item">
                                     <NavLink 
-                                        to="/about" 
+                                        to="/contact" 
                                         className="nav-link" 
                                         activeClassName="selected" 
                                         activeStyle={{ color: '#166534' }}

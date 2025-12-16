@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useHistory, useParams } from "react-router-dom";
+import { useHistory, useParams, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
   getAllAddressUserByUserIdService,
@@ -20,6 +20,7 @@ import { FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import { Modal, ModalBody, ModalFooter } from "reactstrap";
 function OrderHomePage(props) {
   const dispatch = useDispatch();
+  const location = useLocation();
   const [dataAddressUser, setdataAddressUser] = useState([]);
   const { userId } = useParams();
   let history = useHistory();
@@ -41,20 +42,45 @@ function OrderHomePage(props) {
   const [deliveryTimeFrom, setDeliveryTimeFrom] = useState("");
   const [deliveryTimeTo, setDeliveryTimeTo] = useState("");
   const [selectedItems, setSelectedItems] = useState([]);
+  const buyNowPayload = location.state?.buyNow || null;
+  const isBuyNowFlow = Boolean(buyNowPayload);
+  const cartSource = buyNowPayload
+    ? [
+        {
+          id: "buyNow",
+          productId: buyNowPayload.productId,
+          quantity: buyNowPayload.quantity || 1,
+          productDetail: {
+            discountPrice: buyNowPayload.price || 0,
+            nameDetail: buyNowPayload.nameDetail || "",
+          },
+          productData: {
+            name: buyNowPayload.name || "",
+          },
+          productDetailImage: [{ image: buyNowPayload.image || "" }],
+          fromBuyNow: true,
+        },
+      ]
+    : dataCart || [];
 
   useEffect(() => {
-    // Lấy selectedItems từ localStorage
-    const savedSelectedItems = localStorage.getItem("selectedCartItems");
-    if (savedSelectedItems) {
-      try {
-        setSelectedItems(JSON.parse(savedSelectedItems));
-      } catch (error) {
-        console.error(
-          "Error parsing selectedCartItems from localStorage:",
-          error
-        );
-        setSelectedItems([]);
+    // Lấy selectedItems từ localStorage (chỉ dùng khi không phải Buy Now)
+    if (!buyNowPayload) {
+      const savedSelectedItems = localStorage.getItem("selectedCartItems");
+      if (savedSelectedItems) {
+        try {
+          setSelectedItems(JSON.parse(savedSelectedItems));
+        } catch (error) {
+          console.error(
+            "Error parsing selectedCartItems from localStorage:",
+            error
+          );
+          setSelectedItems([]);
+        }
       }
+    } else {
+      // Buy now: chỉ chọn 1 item
+      setSelectedItems(["buyNow"]);
     }
 
     // Lấy thông tin thời gian giao hàng từ localStorage
@@ -82,12 +108,43 @@ function OrderHomePage(props) {
       // Tính toán mặc định
       calculateDefaultDeliveryTime();
     }
-    dispatch(getItemCartStart(userId));
+    if (!buyNowPayload) {
+      dispatch(getItemCartStart(userId));
+    }
     let fetchDataAddress = async () => {
       await loadDataAddress(userId);
     };
     fetchDataAddress();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buyNowPayload, dispatch, userId]);
+
+  // Ưu tiên chọn sản phẩm vừa bấm "Mua ngay" (chỉ dùng khi không phải Buy Now payload)
+  useEffect(() => {
+    if (buyNowPayload) return;
+    if (!dataCart || dataCart.length === 0) return;
+
+    const selectedProductId = localStorage.getItem("selectedProductId");
+    if (selectedProductId) {
+      const pid = parseInt(selectedProductId);
+      const matched = dataCart
+        .filter((item) => item.productId === pid)
+        .map((item) => item.id);
+      if (matched.length > 0) {
+        setSelectedItems(matched);
+        localStorage.setItem("selectedCartItems", JSON.stringify(matched));
+      }
+      localStorage.removeItem("selectedProductId");
+      return;
+    }
+
+    // Nếu chưa có lựa chọn nào, mặc định chọn tất cả
+    if ((!selectedItems || selectedItems.length === 0) && dataCart.length > 0) {
+      const allIds = dataCart.map((item) => item.id);
+      setSelectedItems(allIds);
+      localStorage.setItem("selectedCartItems", JSON.stringify(allIds));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataCart, buyNowPayload, selectedItems]);
 
   // Tính toán thời gian giao hàng mặc định
   let calculateDefaultDeliveryTime = () => {
@@ -243,15 +300,18 @@ function OrderHomePage(props) {
   let handleSaveOrder = async () => {
     let result = [];
     // Chỉ lấy các sản phẩm được chọn
-    const filteredCart = dataCart.filter((item) =>
+    const filteredCart = cartSource.filter((item) =>
       selectedItems.includes(item.id)
     );
 
-    filteredCart.map((item, index) => {
+    filteredCart.forEach((item) => {
       let object = {};
       object.productId = item.productId;
       object.quantity = item.quantity;
       object.realPrice = item.productDetail.discountPrice;
+      if (item.fromBuyNow) {
+        object.fromBuyNow = true;
+      }
       result.push(object);
     });
 
@@ -267,6 +327,7 @@ function OrderHomePage(props) {
         deliveryDate: deliveryDate,
         deliveryTimeFrom: deliveryTimeFrom,
         deliveryTimeTo: deliveryTimeTo,
+        fromBuyNow: isBuyNowFlow,
       });
       if (res && res.errCode === 0) {
         toast.success("Đặt hàng thành công");
@@ -306,6 +367,7 @@ function OrderHomePage(props) {
           deliveryDate: deliveryDate,
           deliveryTimeFrom: deliveryTimeFrom,
           deliveryTimeTo: deliveryTimeTo,
+          fromBuyNow: isBuyNowFlow,
         },
       });
     }
@@ -313,8 +375,8 @@ function OrderHomePage(props) {
 
   // Tính toán giá tiền cho các sản phẩm được chọn
   let selectedPrice = 0;
-  if (dataCart && dataCart.length > 0) {
-    dataCart.forEach((item) => {
+  if (cartSource && cartSource.length > 0) {
+    cartSource.forEach((item) => {
       if (selectedItems.includes(item.id)) {
         selectedPrice += item.quantity * item.productDetail.discountPrice;
       }
@@ -453,9 +515,9 @@ function OrderHomePage(props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {dataCart &&
-                    dataCart.length > 0 &&
-                    dataCart
+                  {cartSource &&
+                    cartSource.length > 0 &&
+                    cartSource
                       .filter((item) => selectedItems.includes(item.id))
                       .map((item, index) => {
                         price +=
@@ -585,9 +647,9 @@ function OrderHomePage(props) {
           </div>
         </div>
         <div className="btn-order">
-          <a onClick={() => handleSaveOrder()} className="main_btn">
+          <button type="button" onClick={() => handleSaveOrder()} className="main_btn" style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             Đặt hàng ngay!
-          </a>
+          </button>
         </div>
         <VoucherModal
           closeModalFromVoucherItem={closeModalFromVoucherItem}

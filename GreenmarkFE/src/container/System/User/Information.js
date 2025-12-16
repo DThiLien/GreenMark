@@ -1,13 +1,12 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import DatePicker from '../../../component/input/DatePicker';
 import GenderDropdown from '../../../component/input/GenderDropdown';
 import moment from 'moment'
 import { getDetailUserById, UpdateUserService, handleSendVerifyEmail } from '../../../services/userService';
-import { useFetchAllcode } from '../../customize/fetch';
 import CommonUtils from '../../../utils/CommonUtils';
 import Lightbox from 'react-image-lightbox';
 import 'react-image-lightbox/style.css';
@@ -21,33 +20,22 @@ const Information = () => {
     const [inputValues, setInputValues] = useState({
         firstName: '', lastName: '', address: '', phonenumber: '', genderId: '', dob: '', roleId: '', email: '', image: '', isActiveEmail: '', imageReview: ''
     });
-    useEffect(() => {
-
-        let fetchUser = async () => {
-            let res = await getDetailUserById(id)
-            if (res && res.errCode === 0) {
-                setStateUser(res.data)
-
-            }
-        }
-        fetchUser();
-    }, [])
     let setStateUser = (data) => {
         // Get genderId from genderData.code if available, otherwise use genderId directly
         const genderId = data.genderData?.code || data.genderId || '';
         setInputValues({
             ...inputValues,
-            ["firstName"]: data.firstName,
-            ["lastName"]: data.lastName,
-            ["address"]: data.address,
-            ["phonenumber"]: data.phonenumber,
-            ["genderId"]: genderId,
-            ["roleId"]: data.roleId,
-            ["email"]: data.email,
-            ["id"]: data.id,
-            ["dob"]: data.dob,
-            ["image"]: data.image ? data.image : "https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg",
-            ["isActiveEmail"]: data.isActiveEmail
+            firstName: data.firstName,
+            lastName: data.lastName,
+            address: data.address,
+            phonenumber: data.phonenumber,
+            genderId: genderId,
+            roleId: data.roleId,
+            email: data.email,
+            id: data.id,
+            dob: data.dob,
+            image: data.image ? data.image : "https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg",
+            isActiveEmail: data.isActiveEmail
         })
         setbirthday(moment.unix(+data.dob / 1000).locale('vi').format('DD/MM/YYYY'))
     }
@@ -99,7 +87,7 @@ const Information = () => {
         else{
             let base64 = await CommonUtils.getBase64(file);
             let objectUrl = URL.createObjectURL(file)
-            setInputValues({ ...inputValues, ["image"]: base64, ["imageReview"]: objectUrl })
+            setInputValues({ ...inputValues, image: base64, imageReview: objectUrl })
 
         }
     }
@@ -108,7 +96,7 @@ const Information = () => {
             <div className="row">
                 <div className="col-md-3 border-right">
                     <div className="d-flex flex-column align-items-center text-center p-3 py-5">
-                        <img className="rounded-circle mt-5" height="170px" style={{ objectFit: "cover" }} width="150px" src={inputValues.image} />
+                        <img className="rounded-circle mt-5" height="170px" style={{ objectFit: "cover" }} width="150px" src={inputValues.image} alt="User avatar" />
                         <span className="font-weight-bold">{inputValues.lastName}</span>
                         <div className="box-email-verify">
                             <span className="text-black-50">{inputValues.email}

@@ -1,5 +1,5 @@
 import React from "react";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './ChangePassword.scss';
 import { handleChangePassword } from '../../../services/userService';
 import { toast } from "react-toastify";
@@ -11,18 +11,6 @@ const ChangePassword = () => {
     const [inputValues, setInputValues] = useState({
         newpassword: '', confirmpassword: '', oldpassword: ''
     });
-    const [showPassword, setShowPassword] = useState({
-        oldpassword: false,
-        newpassword: false,
-        confirmpassword: false
-    });
-
-    const togglePasswordVisibility = (field) => {
-        setShowPassword(prev => ({
-            ...prev,
-            [field]: !prev[field]
-        }));
-    };
 
     const handleOnChange = event => {
         const { name, value } = event.target;
@@ -43,7 +31,7 @@ const ChangePassword = () => {
             })
             if (res && res.errCode === 0) {
                 toast.success("Đổi mật khẩu thành công")
-                setInputValues({ ...inputValues, ["newpassword"]: '', ["confirmpassword"]: '', ["oldpassword"]: '' })
+                setInputValues({ ...inputValues, newpassword: '', confirmpassword: '', oldpassword: '' })
             } else {
                 toast.error(res.errMessage)
             }

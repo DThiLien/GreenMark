@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useHistory } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import './Header.scss';
 
 const Header = () => {
-    let history = useHistory();
     const [user, setUser] = useState({});
     const [showDropdown, setShowDropdown] = useState(false);
     const dropdownRef = useRef(null);
@@ -90,8 +88,10 @@ const Header = () => {
                             Bảo mật
                         </Link>
                         <hr className="dropdown-divider" />
-                        <a 
+                        <button 
+                            type="button"
                             className="dropdown-item" 
+                            style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', padding: '8px 16px', cursor: 'pointer' }}
                             onClick={() => {
                                 handleMenuItemClick();
                                 handleLogout();
@@ -99,7 +99,7 @@ const Header = () => {
                         >
                             <i className="fas fa-sign-out-alt"></i>
                             Đăng xuất
-                        </a>
+                        </button>
                     </div>
                 )}
             </div>

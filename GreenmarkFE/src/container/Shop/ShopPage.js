@@ -6,7 +6,6 @@ import './ShopPage.scss';
 function ShopPage(props) {
     const { categoryCode } = useParams();
     const [categoryId, setcategoryId] = useState(null) // Use null instead of '' to indicate "not yet loaded"
-    const [brandId, setbrandId] = useState('')
     const [categoryName, setCategoryName] = useState('')
     const [productCount, setProductCount] = useState(0)
     const myRef = useRef(null)
@@ -48,7 +47,6 @@ function ShopPage(props) {
                     <div className="row">
                         <MainShop 
                             categoryId={categoryId} 
-                            brandId={brandId} 
                             myRef={myRef} 
                             onProductCountChange={handleProductCount}
                             categoryName={categoryName}

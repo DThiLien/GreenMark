@@ -10,6 +10,7 @@ import ShopCartPage from './container/ShopCart/ShopCartPage';
 import BlogPage from './container/Blog/BlogPage';
 import DetailBlog from './container/Blog/DetailBlog';
 import AboutPage from './container/About/AboutPage';
+import ContactPage from './container/Contact/ContactPage';
 
 import HomePageAdmin from './container/System/HomePageAdmin';
 import { ToastContainer } from 'react-toastify';
@@ -159,6 +160,11 @@ function App() {
           <Route path="/about">
             <Header />
             <AboutPage />
+            <Footer />
+          </Route>
+          <Route path="/contact">
+            <Header />
+            <ContactPage />
             <Footer />
           </Route>
           

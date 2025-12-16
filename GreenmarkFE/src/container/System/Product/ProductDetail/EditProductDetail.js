@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
-import CommonUtils from '../../../../utils/CommonUtils';
 import '../AddProduct.scss';
 import { getProductDetailByIdService, UpdateProductDetailService } from '../../../../services/userService';
 const EditProductDetail = (props) => {
@@ -15,6 +14,17 @@ const EditProductDetail = (props) => {
     });
     const { id } = useParams()
 
+    let setStateProductdetail = (data) => {
+        setInputValues({
+            ...inputValues,
+            originalPrice: data.originalPrice,
+            stock: data.stock,
+            discountPrice: data.discountPrice,
+            nameDetail: data.nameDetail,
+            description: data.description,
+        })
+
+    }
     useEffect(() => {
         let fetchProductDetail = async () => {
             let res = await getProductDetailByIdService(id)
@@ -23,18 +33,8 @@ const EditProductDetail = (props) => {
             }
         }
         fetchProductDetail();
-    }, [])
-    let setStateProductdetail = (data) => {
-        setInputValues({
-            ...inputValues,
-            ["originalPrice"]: data.originalPrice,
-            ["stock"]: data.stock,
-            ["discountPrice"]: data.discountPrice,
-            ["nameDetail"]: data.nameDetail,
-            ["description"]: data.description,
-        })
-
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id])
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });

@@ -162,7 +162,8 @@ const CreateOrderModal = ({ isOpen, onClose, onContinue }) => {
             };
             loadCustomerData();
         }
-    }, [customerId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [customerId, accountType, formData]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;

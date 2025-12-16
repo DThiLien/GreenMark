@@ -88,38 +88,115 @@
         border-radius: 20px;
         font-size: 14px;
         font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
 
+        // Hiệu ứng hover cho tất cả badge
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        // Trạng thái mặc định
+        &.status-default {
+          background-color: #f3f4f6;
+          color: #6b7280;
+          border: 1px solid #e5e7eb;
+        }
+
+        // Chờ xác nhận - Màu cam
         &.status-cho-xac-nhan {
           background-color: #fff7ed;
           color: #c2410c;
           border: 1px solid #ffedd5;
+          
+          &:hover {
+            background-color: #ffedd5;
+            border-color: #fed7aa;
+          }
         }
+
+        // Đã xác nhận - Màu xanh dương
         &.status-da-xac-nhan {
           background-color: #eff6ff;
           color: #1d4ed8;
           border: 1px solid #dbeafe;
+          
+          &:hover {
+            background-color: #dbeafe;
+            border-color: #bfdbfe;
+          }
         }
+
+        // Đang vận chuyển - Màu xanh lá
         &.status-dang-van-chuyen {
           background-color: #f0fdf4;
           color: #15803d;
           border: 1px solid #dcfce7;
+          
+          &:hover {
+            background-color: #dcfce7;
+            border-color: #bbf7d0;
+          }
         }
+
+        // Hoàn thành - Màu xanh lá nhạt
         &.status-hoan-thanh {
           background-color: #ecfccb;
           color: #4d7c0f;
           border: 1px solid #d9f99d;
+          
+          &:hover {
+            background-color: #d9f99d;
+            border-color: #bef264;
+          }
         }
+
+        // Đã hủy / Đã từ chối - Màu đỏ
         &.status-da-huy,
         &.status-da-tu-choi {
           background-color: #fef2f2;
           color: #b91c1c;
           border: 1px solid #fee2e2;
+          
+          &:hover {
+            background-color: #fee2e2;
+            border-color: #fecaca;
+          }
         }
+
+        // Đã thanh toán - Màu xanh dương nhạt
         &.status-da-thanh-toan {
           background-color: #f0f9ff;
           color: #0369a1;
           border: 1px solid #e0f2fe;
+          
+          &:hover {
+            background-color: #e0f2fe;
+            border-color: #bae6fd;
+          }
         }
+
+        // Animation pulse cho trạng thái đang chờ
+        &.status-cho-xac-nhan,
+        &.status-da-thanh-toan {
+          animation: pulse-subtle 2s ease-in-out infinite;
+        }
+      }
+    }
+
+    // Keyframe animation cho hiệu ứng pulse nhẹ
+    @keyframes pulse-subtle {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.9;
       }
     }
 

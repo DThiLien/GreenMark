@@ -7,7 +7,6 @@ import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 import { useFetchAllcode } from '../../customize/fetch';
-import localization from 'moment/locale/vi';
 import moment from 'moment';
 const Adduser = (props) => {
 
@@ -27,20 +26,19 @@ const Adduser = (props) => {
         const genderId = data.genderData?.code || data.genderId || '';
         setInputValues({
             ...inputValues,
-            ["firstName"]: data.firstName,
-            ["lastName"]: data.lastName,
-            ["address"]: data.address,
-            ["phonenumber"]: data.phonenumber,
-            ["genderId"]: genderId,
-            ["roleId"]: data.roleId,
-            ["email"]: data.email,
-            ["id"]: data.id,
-            ["dob"]: data.dob
+            firstName: data.firstName,
+            lastName: data.lastName,
+            address: data.address,
+            phonenumber: data.phonenumber,
+            genderId: genderId,
+            roleId: data.roleId,
+            email: data.email,
+            id: data.id,
+            dob: data.dob
         })
         setbirthday(moment.unix(+data.dob / 1000).locale('vi').format('DD/MM/YYYY'))
     }
     useEffect(() => {
-
         if (id) {
             let fetchUser = async () => {
                 setisActionADD(false)
@@ -51,7 +49,8 @@ const Adduser = (props) => {
             }
             fetchUser()
         }
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, setStateUser])
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });
@@ -63,9 +62,10 @@ const Adduser = (props) => {
     // Set default gender and role when data is loaded
     useEffect(() => {
         if (dataRole && dataRole.length > 0 && inputValues.roleId === '') {
-            setInputValues({ ...inputValues, ["roleId"]: dataRole[0].code })
+            setInputValues((prev) => ({ ...prev, roleId: dataRole[0].code }))
         }
-    }, [dataRole])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dataRole, inputValues])
 
 
 
@@ -92,13 +92,13 @@ const Adduser = (props) => {
                 toast.success("Thêm mới người dùng thành công")
                 setInputValues({
                     ...inputValues,
-                    ["firstName"]: '',
-                    ["lastName"]: '',
-                    ["address"]: '',
-                    ["phonenumber"]: '',
-                    ["genderId"]: '',
-                    ["roleId"]: '',
-                    ["email"]: '',
+                    firstName: '',
+                    lastName: '',
+                    address: '',
+                    phonenumber: '',
+                    genderId: '',
+                    roleId: '',
+                    email: '',
 
                 })
                 setbirthday('')

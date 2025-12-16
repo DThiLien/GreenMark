@@ -36,9 +36,7 @@ module.exports = {
             material: {
                 type: Sequelize.STRING
             },
-            brandId: {
-                type: Sequelize.STRING
-            },
+          
             createdAt: {
                 allowNull: false,
                 type: Sequelize.DATE

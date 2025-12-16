@@ -99,30 +99,21 @@ function InfoDetailProduct(props) {
         }
     }
 
-    // Calculate total price - get from dataProduct directly since no productDetail table
     const pricePerUnit = dataProduct && dataProduct.discountPrice ? dataProduct.discountPrice : 0
     const originalPricePerUnit = dataProduct && dataProduct.originalPrice ? dataProduct.originalPrice : 0
-    
-    // Get product images - since there's no productDetail table, get from product.image or product.productImage
-    // Try multiple possible image property names
-    let productImages = []
-    
-    // First try: dataProduct.productImage (array of images from product)
+       let productImages = []
     if (dataProduct && dataProduct.productImage && Array.isArray(dataProduct.productImage) && dataProduct.productImage.length > 0) {
         productImages = dataProduct.productImage
     }
-    // Second try: dataProduct.image (single image from product, convert to array)
     else if (dataProduct && dataProduct.image) {
         productImages = [{
             image: dataProduct.image,
             id: dataProduct.id || 0
         }]
     }
-    // Third try: arrDetail.productImage (if arrDetail exists)
     else if (arrDetail && arrDetail.productImage && Array.isArray(arrDetail.productImage) && arrDetail.productImage.length > 0) {
         productImages = arrDetail.productImage
     }
-    // Fourth try: arrDetail.image (single image from arrDetail)
     else if (arrDetail && arrDetail.image) {
         productImages = [{
             image: arrDetail.image,
@@ -131,8 +122,6 @@ function InfoDetailProduct(props) {
     }
     
     return (
-
-
         <div className="row s_product_inner">
             <div className="col-lg-6">
                 <div className="s_product_img">
@@ -175,12 +164,16 @@ function InfoDetailProduct(props) {
                     
                     {/* Thương hiệu và Xuất xứ */}
                     <div className="product-brand-origin">
-                        <span>
-                            <strong>Thương hiệu:</strong> {dataProduct.brand || 'Việt Nam'}
-                        </span>
-                        <span>
-                            <strong>Xuất xứ:</strong> {dataProduct.brand || 'Việt Nam'}
-                        </span>
+                        {dataProduct?.brand && (
+                            <span>
+                                <strong>Thương hiệu:</strong> {dataProduct.brand}
+                            </span>
+                        )}
+                        {dataProduct?.origin && (
+                            <span>
+                                <strong>Xuất xứ:</strong> {dataProduct.origin}
+                            </span>
+                        )}
                     </div>
 
                     {/* Lượt mua và Đánh giá */}

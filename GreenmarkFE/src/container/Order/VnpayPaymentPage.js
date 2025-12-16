@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  Link,
   NavLink,
-  useHistory,
-  useParams,
   useLocation,
 } from "react-router-dom";
 
@@ -37,10 +34,10 @@ function VnpayPaymentPage(props) {
       orderDescription: inputValues.orderDescription,
       bankCode: inputValues.bankCode,
       language: inputValues.language,
-      amount: inputValues.amount,
+      amount: inputValues.amount
     });
 
-    if (res && res.errCode == 200) {
+    if (res && res.errCode === 200) {
       console.log("orderData", location.orderData);
       localStorage.setItem("orderData", JSON.stringify(location.orderData));
 

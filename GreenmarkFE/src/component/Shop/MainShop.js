@@ -118,7 +118,7 @@ function MainShop(props) {
         fetchClassifications()
         fetchCategory()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.categoryId, props.brandId])
+    }, [props.categoryId])
 
 
     let loadProduct = async (limitPage, sortName, sortPrice, offset, categoryId, keyword, classificationIdParam, showAllProducts = false) => {

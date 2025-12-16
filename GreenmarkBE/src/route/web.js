@@ -14,7 +14,6 @@ import messageController from "../controllers/messageController";
 import statisticController from "../controllers/statisticController";
 import middlewareControllers from "../middlewares/jwtVerify";
 import supplierController from "../controllers/supplierController";
-import receiptController from "../controllers/receiptController";
 let router = express.Router();
 
 let initwebRoutes = (app) => {
@@ -399,11 +398,11 @@ let initwebRoutes = (app) => {
     middlewareControllers.verifyTokenUser,
     orderController.paymentOrderVnpaySuccess
   );
-  router.put("/api/confirm-order", orderController.confirmOrder);
-  router.get(
-    "/api/get-all-order-by-shipper",
-    orderController.getAllOrdersByShipper
-  );
+  // router.put("/api/confirm-order", orderController.confirmOrder);
+  // router.get(
+  //   "/api/get-all-order-by-shipper",
+  //   orderController.getAllOrdersByShipper
+  // );
   router.post(
     "/api/payment-order-vnpay",
     middlewareControllers.verifyTokenUser,
@@ -548,31 +547,8 @@ let initwebRoutes = (app) => {
     supplierController.deleteSupplier
   );
 
-  //=================API RECEIPT================================//
-  router.post(
-    "/api/create-new-receipt",
-    middlewareControllers.verifyTokenAdmin,
-    receiptController.createNewReceipt
-  );
-  router.get("/api/get-detail-receipt", receiptController.getDetailReceiptById);
-  router.get("/api/get-all-receipt", receiptController.getAllReceipt);
-  router.put(
-    "/api/update-receipt",
-    middlewareControllers.verifyTokenAdmin,
-    receiptController.updateReceipt
-  );
-  router.delete(
-    "/api/delete-receipt",
-    middlewareControllers.verifyTokenAdmin,
-    receiptController.deleteReceipt
-  );
-  router.post(
-    "/api/create-new-detail-receipt",
-    middlewareControllers.verifyTokenAdmin,
-    receiptController.createNewReceiptDetail
-  );
 
   return app.use("/", router);
 };
 
-module.exports = initwebRoutes;
+export default initwebRoutes;

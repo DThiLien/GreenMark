@@ -3,22 +3,25 @@ require("dotenv").config();
 
 const instance = axios.create({
     baseURL: process.env.REACT_APP_BACKEND_URL,
-
-    //  withCredentials: true
+    // withCredentials: true
 });
-if (localStorage.getItem("token")) {
+
+// Always attach latest token if available
     instance.interceptors.request.use(
         (config) => {
-            config.headers.authorization =
-                "Bearer " + localStorage.getItem("token").replaceAll('"', "");
-
+        try {
+            const rawToken = localStorage.getItem("token");
+            if (rawToken) {
+                const token = rawToken.replaceAll('"', "");
+                config.headers.authorization = `Bearer ${token}`;
+            }
+        } catch (e) {
+            // ignore token errors, proceed without auth header
+        }
             return config;
         },
-        (error) => {
-            return Promise.reject(error);
-        }
+    (error) => Promise.reject(error)
     );
-}
 
 instance.interceptors.response.use((response) => {
     // Thrown error for request with OK status code

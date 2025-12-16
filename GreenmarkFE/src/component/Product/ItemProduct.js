@@ -1,33 +1,81 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import CommonUtils from '../../utils/CommonUtils';
 import { AiOutlineShoppingCart } from 'react-icons/ai';
 import { FaStar } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import { addShopCartService } from '../../services/userService';
 import './ItemProduct.scss';
 
 function ItemProduct(props) {
     const history = useHistory();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const purchaseCount = props.purchaseCount || 0;
     const rating = props.rating || 0;
     const reviewCount = props.reviewCount || 0;
 
+    const ensureLoggedIn = () => {
+        const userData = JSON.parse(localStorage.getItem('userData'));
+        if (!userData || !userData.id) {
+            toast.info('Vui lòng đăng nhập để tiếp tục');
+            history.push('/login');
+            return null;
+        }
+        return userData;
+    };
+
+    const addToCart = async (quantity = 1) => {
+        const userData = ensureLoggedIn();
+        if (!userData) return false;
+        try {
+            setIsSubmitting(true);
+            const res = await addShopCartService({
+                userId: userData.id,
+                productId: props.id,
+                quantity,
+            });
+            if (res && res.errCode === 0) {
+                toast.success('Đã thêm vào giỏ hàng');
+                // lưu productId để trang thanh toán ưu tiên chọn sản phẩm vừa thêm
+                localStorage.setItem('selectedProductId', String(props.id));
+                return true;
+            }
+            toast.error(res?.errMessage || 'Thêm giỏ hàng thất bại');
+        } catch (error) {
+            toast.error('Không thể thêm giỏ hàng');
+        } finally {
+            setIsSubmitting(false);
+        }
+        return false;
+    };
+
     const handleBuyNow = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Redirect to product detail page
-        history.push(`/detail-product/${props.id}`);
+        const userData = ensureLoggedIn();
+        if (!userData) return;
+
+        // Payload cho trang thanh toán (không thêm vào giỏ)
+        const buyNowPayload = {
+            productId: props.id,
+            quantity: 1,
+            price: props.discountPrice,
+            name: props.name,
+            nameDetail: props.name,
+            image: props.img,
+        };
+
+        // Điều hướng tới trang order kèm payload (không đụng tới giỏ hiện có)
+        history.push({
+            pathname: `/order/${userData.id}`,
+            state: { buyNow: buyNowPayload },
+        });
     }
 
-    const handleAddToCart = (e) => {
+    const handleAddToCart = async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const userData = JSON.parse(localStorage.getItem('userData'));
-        if (userData && userData.id) {
-            // Add to cart logic - cần productDetailSizeId
-            // dispatch(addItemCartStart({...}))
-        } else {
-            // Show login modal or redirect to login
-        }
+        await addToCart(1);
     }
 
     return (
@@ -53,10 +101,10 @@ function ItemProduct(props) {
                             <del className="original-price">{CommonUtils.formatter.format(props.price)}</del>
                         </div>
                         <div className="product-actions">
-                            <button className="btn-buy-now" onClick={handleBuyNow}>
+                            <button className="btn-buy-now" onClick={handleBuyNow} disabled={isSubmitting}>
                                 Mua ngay
                             </button>
-                            <button className="btn-add-cart" onClick={handleAddToCart}>
+                            <button className="btn-add-cart" onClick={handleAddToCart} disabled={isSubmitting}>
                                 <AiOutlineShoppingCart />
                             </button>
                         </div>

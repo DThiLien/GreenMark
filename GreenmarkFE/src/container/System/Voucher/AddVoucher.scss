@@ -1,0 +1,360 @@
+.add-voucher-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-voucher-modal {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 960px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.add-voucher-modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.add-voucher-modal .modal-header .title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.add-voucher-modal .modal-header .close-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.add-voucher-modal .modal-body {
+  padding: 20px 22px 24px;
+}
+
+.add-voucher-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.add-voucher-modal .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 16px;
+}
+
+.add-voucher-modal .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-voucher-modal .form-group label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 14px;
+}
+
+.add-voucher-modal .form-group input,
+.add-voucher-modal .form-group select,
+.add-voucher-modal .form-group .date-input {
+  height: 50px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 15px;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.add-voucher-modal .form-group textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: all 0.15s ease;
+  resize: vertical;
+  min-height: 100px;
+}
+
+.add-voucher-modal .form-group .date-input input {
+  border: none;
+}
+
+/* Ẩn mũi tên mặc định của select và thêm icon tùy biến */
+.add-voucher-modal .form-group select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2371717A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+}
+
+/* Ẩn spinner của input number */
+.add-voucher-modal input[type="number"]::-webkit-outer-spin-button,
+.add-voucher-modal input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.add-voucher-modal input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.select-list {
+  margin-top: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    input {
+      flex: 1;
+      height: 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+    }
+  }
+
+  &__body {
+    max-height: 220px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    font-size: 14px;
+  }
+}
+
+.target-dropdown {
+  position: relative;
+
+  .select-trigger {
+    width: 100%;
+    height: 50px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 0 14px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    color: #111827;
+    cursor: pointer;
+  }
+
+  .select-trigger:disabled {
+    background: #f3f4f6;
+    cursor: not-allowed;
+    color: #9ca3af;
+  }
+
+  .target-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .target-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0 10px;
+
+    input {
+      flex: 1;
+      height: 40px;
+      border: none!important;
+      outline: none;
+      font-size: 14px;
+      color: #111827;
+      
+    }
+
+    i {
+      color: #6b7280;
+      font-size: 14px;
+    }
+  }
+
+  .target-list {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .target-item {
+    text-align: left;
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #111827;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .target-item:hover {
+    border-color: #166534;
+    color: #166534;
+    background: #f0fdf4;
+  }
+
+  .target-item.active {
+    border-color: #166534;
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+  }
+}
+
+.add-voucher-modal .toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+
+  label:first-child {
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+  }
+}
+
+.add-voucher-modal .switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+}
+
+.add-voucher-modal .switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.add-voucher-modal .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #d1d5db;
+  transition: 0.2s;
+  border-radius: 26px;
+}
+
+.add-voucher-modal .slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.add-voucher-modal .switch input:checked + .slider {
+  background-color: #166534;
+}
+
+.add-voucher-modal .switch input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.add-voucher-modal .form-group input:focus,
+.add-voucher-modal .form-group select:focus,
+.add-voucher-modal .form-group .date-input:focus-within {
+  border-color: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.12);
+}
+
+.add-voucher-modal .form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.add-voucher-modal .main_btn:hover {
+  background: #14532d;
+  box-shadow: 0 10px 20px rgba(22, 101, 52, 0.2);
+}
+
+.add-voucher-modal .main_btn i {
+  font-size: 14px;
+  margin-right: 5px;
+}
+
+@media (max-width: 768px) {
+  .add-voucher-modal {
+    width: 100%;
+  }
+}
+

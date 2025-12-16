@@ -2,7 +2,7 @@ import React from 'react';
 import { useEffect, useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { getDetailAddressUserByIdService } from '../../services/userService';
-import { Modal, ModalHeader, ModalFooter, ModalBody, Button } from 'reactstrap';
+import { Modal, ModalFooter, ModalBody } from 'reactstrap';
 import { toast } from 'react-toastify';
 import './AdressUserModal.scss';
 
@@ -24,11 +24,11 @@ const AddressUsersModal = (props) => {
                 if (res && res.errCode === 0) {
                     setInputValues(prev => ({
                         ...prev, 
-                        ["isActionUpdate"]: true, 
-                        ["shipName"]: res.data.shipName, 
-                        ["shipAdress"]: res.data.shipAdress,
-                        ["shipEmail"]: res.data.shipEmail, 
-                        ["shipPhonenumber"]: res.data.shipPhonenumber
+                        isActionUpdate: true, 
+                        shipName: res.data.shipName, 
+                        shipAdress: res.data.shipAdress,
+                        shipEmail: res.data.shipEmail, 
+                        shipPhonenumber: res.data.shipPhonenumber
                     }))
                 }
             }

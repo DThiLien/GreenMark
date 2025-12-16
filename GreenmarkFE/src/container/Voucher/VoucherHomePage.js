@@ -16,15 +16,15 @@ import CommonUtils from '../../utils/CommonUtils';
 function VoucherHomePage(props) {
     const [dataVoucher, setdataVoucher] = useState([])
     const [count, setCount] = useState('')
-    const [numberPage, setnumberPage] = useState('')
+    const [, setnumberPage] = useState('')
     const [user, setUser] = useState({})
-    function compareDates(d1, d2) {
-        var parts = d1.split('/');
-        var d1 = Number(parts[2] + parts[1] + parts[0]);
-        parts = d2.split('/');
-        var d2 = Number(parts[2] + parts[1] + parts[0]);
-        if (d1 <= d2) return true
-        if (d1 >= d2) return false
+    function compareDates(date1, date2) {
+        var parts = date1.split('/');
+        var d1Num = Number(parts[2] + parts[1] + parts[0]);
+        parts = date2.split('/');
+        var d2Num = Number(parts[2] + parts[1] + parts[0]);
+        if (d1Num <= d2Num) return true
+        if (d1Num >= d2Num) return false
 
     }
 
@@ -36,8 +36,8 @@ function VoucherHomePage(props) {
         } catch (error) {
             console.log(error)
         }
-
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fetchData])
     let fetchData = async () => {
         let arrData = await getAllVoucher({
 
@@ -95,10 +95,10 @@ function VoucherHomePage(props) {
     return (
         <div className="voucher-container">
             <div className="voucher-banner">
-                <img className="photo-banner" src={bannerPhoto}></img>
-                <img className="banner-today" src={voucherTodayPhoto}></img>
-                <img src={voucherAllPhoto}></img>
-                <img src={applyVoucherPhoto}></img>
+                <img className="photo-banner" src={bannerPhoto} alt="Banner"></img>
+                <img className="banner-today" src={voucherTodayPhoto} alt="Voucher today"></img>
+                <img src={voucherAllPhoto} alt="All vouchers"></img>
+                <img src={applyVoucherPhoto} alt="Apply voucher"></img>
             </div>
             <div className="voucher-list">
                 {dataVoucher && dataVoucher.length > 0 &&

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from "react-router-dom";
-import { FaUser, FaIdCard, FaMapMarkerAlt, FaShoppingBag, FaLock, FaSignOutAlt, FaNewspaper } from 'react-icons/fa';
+import { FaUser, FaIdCard, FaMapMarkerAlt, FaShoppingBag, FaLock, FaSignOutAlt } from 'react-icons/fa';
 import './CategoryUser.scss';
 
 function CategoryUser(props) {

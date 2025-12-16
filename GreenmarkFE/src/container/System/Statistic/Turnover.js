@@ -1,13 +1,11 @@
 import React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getStatisticOverturn } from "../../../services/userService";
-// import DatePicker from '../../../component/input/DatePicker';
-import { toast } from "react-toastify";
-import { Link, useParams } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import CommonUtils from "../../../utils/CommonUtils";
 import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
+import { Link } from "react-router-dom";
 
 const Turnover = (props) => {
   const [dataOrder, setdataOrder] = useState([]);
@@ -20,11 +18,11 @@ const Turnover = (props) => {
 
   let handleOnclick = async () => {
     let res = await getStatisticOverturn({
-      oneDate: type == "day" ? startDate : DateTime,
+      oneDate: type === "day" ? startDate : DateTime,
       twoDate: endDate,
       type: type,
     });
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       let total = 0;
       for (let i = 0; i < res.data.length; i++) {
         total = total + res.data[i].totalpriceProduct;
@@ -45,7 +43,7 @@ const Turnover = (props) => {
             .format("DD/MM/YYYY HH:mm:ss"),
           codeVoucher: item.voucherData?.codeVoucher || "Không có",
           paymentType:
-            item.isPaymentOnlien == 0
+            item.isPaymentOnlien === 0
               ? "Thanh toán tiền mặt"
               : "Thanh toán online",
           statusOrder: item.statusOrderData?.value || "Chờ xác nhận",
@@ -87,7 +85,7 @@ const Turnover = (props) => {
               </div>
             </div>
             <div className="form-row">
-              {type == "day" && (
+              {type === "day" && (
                 <>
                   <div className="form-group col-md-2">
                     <DatePicker
@@ -119,7 +117,7 @@ const Turnover = (props) => {
                   </div>
                 </>
               )}
-              {type == "year" && (
+              {type === "year" && (
                 <>
                   <div className="form-group col-md-2">
                     <label htmlFor="inputCity">Chọn năm</label>
@@ -151,7 +149,7 @@ const Turnover = (props) => {
                 onClick={() => handleOnClickExport()}
                 className="btn btn-success"
               >
-                Xuất excel <i class="fa-solid fa-file-excel"></i>
+                Xuất excel <i className="fa-solid fa-file-excel"></i>
               </button>
             </div>
           </div>
@@ -197,7 +195,7 @@ const Turnover = (props) => {
                         </td>
                         <td>{item.voucherData.codeVoucher}</td>
                         <td>
-                          {item.isPaymentOnlien == 0
+                          {item.isPaymentOnlien === 0
                             ? "Thanh toán tiền mặt"
                             : "Thanh toán online"}
                         </td>

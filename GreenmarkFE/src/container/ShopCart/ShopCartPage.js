@@ -28,7 +28,7 @@ function ShopCartPage(props) {
   const [notes, setNotes] = useState("");
   let dataCart = useSelector((state) => state.shopcart.listCartItem);
   let dataVoucher = useSelector((state) => state.shopcart.dataVoucher);
-  const [priceShip, setpriceShip] = useState(0);
+  const [priceShip] = useState(0);
 
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem("userData"));
@@ -39,7 +39,8 @@ function ShopCartPage(props) {
       toast.error("Hãy đăng nhập để mua hàng");
       return;
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
   useEffect(() => {
     // Cart data updated

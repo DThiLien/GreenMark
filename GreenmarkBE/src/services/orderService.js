@@ -52,31 +52,27 @@ let createNewOrder = (data) => {
 
         await db.OrderDetail.bulkCreate(data.arrDataShopCart);
 
-        // Chỉ xóa những sản phẩm đã được đặt hàng (có trong arrDataShopCart)
-        // Lấy danh sách productId đã được đặt hàng
-        const orderedProductIds = data.arrDataShopCart.map(item => item.productId);
-
-        if (orderedProductIds.length > 0) {
-          // Xóa chỉ những sản phẩm đã được đặt hàng
-          await db.ShopCart.destroy({
-            where: {
-              userId: data.userId,
-              productId: { [Op.in]: orderedProductIds },
-              statusId: 0
-            },
+        // Nếu là buy-now thì không đụng tới giỏ hàng hiện có
+        if (!data.fromBuyNow) {
+          let res = await db.ShopCart.findOne({
+            where: { userId: data.userId, statusId: 0 },
           });
-
-          for (let i = 0; i < data.arrDataShopCart.length; i++) {
-            let productDetailSize = await db.ProductDetailSize.findOne({
-              where: { id: data.arrDataShopCart[i].productId },
-              raw: false,
+          if (res) {
+            await db.ShopCart.destroy({
+              where: { userId: data.userId },
             });
-            //  productDetailSize.stock = productDetailSize.stock - data.arrDataShopCart[i].quantity
-            await productDetailSize.save();
+            for (let i = 0; i < data.arrDataShopCart.length; i++) {
+              let productDetailSize = await db.ProductDetailSize.findOne({
+                where: { id: data.arrDataShopCart[i].productId },
+                raw: false,
+              });
+              //  productDetailSize.stock = productDetailSize.stock - data.arrDataShopCart[i].quantity
+              await productDetailSize.save();
+            }
           }
         }
         if (data.voucherId && data.userId) {
-          let voucherUses = await db.VoucherUsed.findOne({
+          let voucherUses = await db.VoucherUser.findOne({
             where: {
               voucherId: data.voucherId,
               userId: data.userId,
@@ -301,7 +297,8 @@ let getAllOrders = (data) => {
           }
         } catch (userError) {
           console.error(
-            `Error loading user data for order ${res.rows[i]?.id || "unknown"
+            `Error loading user data for order ${
+              res.rows[i]?.id || "unknown"
             }:`,
             userError
           );
@@ -390,17 +387,8 @@ let getDetailOrderById = (id) => {
           return;
         }
 
-        // Convert order image nếu có - trả về base64 string
         if (order.image) {
-          try {
-            if (Buffer.isBuffer(order.image)) {
-              order.image = order.image.toString('base64');
-            } else if (typeof order.image === "string" && !order.image.startsWith("data:")) {
-              // Đã là base64 string, giữ nguyên
-            }
-          } catch (imgErr) {
-            console.error("Error converting order image:", imgErr);
-          }
+          order.image = new Buffer(order.image, "base64").toString("binary");
         }
 
         // Voucher (optional)
@@ -451,7 +439,6 @@ let getDetailOrderById = (id) => {
             detail.product = await db.Product.findOne({
               where: { id: detail.productId },
               attributes: {
-                exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
               },
               raw: true,
               nest: true,
@@ -535,14 +522,14 @@ let getDetailOrderById = (id) => {
               detail.productDetail?.nameDetail ||
               detail.name ||
               null;
-
+            
             // Ưu tiên ảnh: productImage[0] > product.image > productDetail.image
             detail.displayImage =
               detail.productImage?.[0]?.image ||
               detail.product?.image ||
               detail.productDetail?.image ||
               null;
-
+            
             // Đảm bảo product được trả về để frontend có thể sử dụng
             // (đã được set ở trên)
           } catch (innerErr) {
@@ -630,8 +617,6 @@ let getAllOrdersByUser = (userId) => {
 
       let addressUser = await db.AddressUser.findAll({
         where: { userId: userId },
-        raw: true,
-        nest: true,
       });
 
       console.log(`Found ${addressUser.length} addresses for user ${userId}`);
@@ -681,90 +666,134 @@ let getAllOrdersByUser = (userId) => {
               // Lấy chi tiết đơn hàng
               let orderDetail = await db.OrderDetail.findAll({
                 where: { orderId: addressUser[i].order[j].id },
-                raw: true,
-                nest: true,
               });
               for (let k = 0; k < orderDetail.length; k++) {
                 try {
-                  // Direct fetch of Product, similar to getDetailOrderById
-                  orderDetail[k].product = await db.Product.findOne({
-                    where: { id: orderDetail[k].productId },
-                    attributes: { exclude: ['brand'] },
-                    raw: true,
-                    nest: true
-                  });
-
-                  // Handle product image conversion & price mapping
-                  if (orderDetail[k].product) {
-                    // Map discountPrice to price for frontend compatibility
-                    if (!orderDetail[k].product.price && orderDetail[k].product.discountPrice) {
-                      orderDetail[k].product.price = orderDetail[k].product.discountPrice;
-                    }
-
-                    if (orderDetail[k].product.image && Buffer.isBuffer(orderDetail[k].product.image)) {
-                      orderDetail[k].product.image = orderDetail[k].product.image.toString('base64');
-                    }
-                  }
-
-                  // Existing logic for obtaining size/detail info with improved fallback
-                  try {
-                    let productDetailId = null;
-
-                    // Try to find through ProductDetailSize first
-                    orderDetail[k].productDetailSize = await db.ProductDetailSize.findOne({
+                  // Lấy thông tin sản phẩm trực tiếp từ productId (vì productId trong OrderDetail tham chiếu Product.id)
+                  if (orderDetail[k].productId) {
+                    orderDetail[k].product = await db.Product.findOne({
                       where: { id: orderDetail[k].productId },
-                      include: [{ model: db.Allcode, as: "sizeData" }],
+                      attributes: {
+                      },
                       raw: true,
-                      nest: true,
                     });
 
-                    if (orderDetail[k].productDetailSize && orderDetail[k].productDetailSize.productdetailId) {
-                      productDetailId = orderDetail[k].productDetailSize.productdetailId;
+                    // Chuẩn hóa ảnh sản phẩm (nếu có)
+                    if (orderDetail[k].product && orderDetail[k].product.image) {
+                      try {
+                        const img = orderDetail[k].product.image;
+                        const base64 =
+                          Buffer.isBuffer(img) && typeof img !== "string"
+                            ? img.toString("base64")
+                            : img;
+                        orderDetail[k].product.image = base64?.startsWith("data:")
+                          ? base64
+                          : `data:image/jpeg;base64,${base64}`;
+                      } catch (pImgErr) {
+                        console.error("Error converting product image:", pImgErr);
+                      }
                     }
 
-                    // Fallback: If no productDetailId from size, try finding ProductDetail by productId
-                    if (!productDetailId) {
-                      const pd = await db.ProductDetail.findOne({
-                        where: { productId: orderDetail[k].productId },
-                        raw: true,
-                        nest: true
-                      });
-                      if (pd) productDetailId = pd.id;
+                    // Set displayImage từ product.image
+                    if (orderDetail[k].product?.image) {
+                      orderDetail[k].displayImage = orderDetail[k].product.image;
                     }
 
-                    if (productDetailId) {
-                      orderDetail[k].productDetail = await db.ProductDetail.findOne({
-                        where: { id: productDetailId },
+                    // Set productName từ product.name
+                    orderDetail[k].productName = orderDetail[k].product?.name || null;
+
+                    // Thiết lập giá cho FE
+                    orderDetail[k].unitPrice =
+                      orderDetail[k].realPrice ??
+                      orderDetail[k].product?.discountPrice ??
+                      orderDetail[k].product?.originalPrice ??
+                      orderDetail[k].product?.price ??
+                      0;
+                  }
+
+                  // Lấy thông tin size sản phẩm (nếu có - cho tương thích với cấu trúc cũ)
+                  try {
+                    orderDetail[k].productDetailSize =
+                      await db.ProductDetailSize.findOne({
+                        where: { id: orderDetail[k].productId },
+                        include: [{ model: db.Allcode, as: "sizeData" }],
                         raw: true,
-                        nest: true
+                        nest: true,
                       });
 
-                      if (orderDetail[k].productDetail) {
-                        // Map discountPrice to price for ProductDetail as well if needed
-                        if (!orderDetail[k].productDetail.price && orderDetail[k].productDetail.discountPrice) {
-                          orderDetail[k].productDetail.price = orderDetail[k].productDetail.discountPrice;
-                        }
-
-                        // Fetch ProductImages if needed
-                        orderDetail[k].productImage = await db.ProductImage.findAll({
-                          where: { productdetailId: orderDetail[k].productDetail.id },
-                          raw: true,
-                          nest: true
+                    if (
+                      orderDetail[k].productDetailSize &&
+                      orderDetail[k].productDetailSize.productdetailId
+                    ) {
+                      // Lấy thông tin chi tiết sản phẩm
+                      orderDetail[k].productDetail =
+                        await db.ProductDetail.findOne({
+                          where: {
+                            id: orderDetail[k].productDetailSize.productdetailId,
+                          },
                         });
-                        // Convert product images
-                        if (orderDetail[k].productImage && orderDetail[k].productImage.length > 0) {
-                          for (let f = 0; f < orderDetail[k].productImage.length; f++) {
-                            if (orderDetail[k].productImage[f].image && Buffer.isBuffer(orderDetail[k].productImage[f].image)) {
-                              orderDetail[k].productImage[f].image = orderDetail[k].productImage[f].image.toString('base64');
+
+                      // Lấy hình ảnh sản phẩm từ ProductImage (nếu có)
+                      if (orderDetail[k].productDetail) {
+                        orderDetail[k].productImage =
+                          await db.ProductImage.findAll({
+                            where: {
+                              productdetailId: orderDetail[k].productDetail.id,
+                            },
+                            raw: true,
+                          });
+
+                        // Đảm bảo ảnh ở dạng base64 data URI để FE hiển thị
+                        for (
+                          let f = 0;
+                          f < orderDetail[k].productImage.length;
+                          f++
+                        ) {
+                          const img = orderDetail[k].productImage[f]?.image;
+                          if (img) {
+                            try {
+                              let base64String;
+                              if (Buffer.isBuffer(img)) {
+                                base64String = img.toString("base64");
+                              } else if (typeof img === "string") {
+                                base64String = img;
+                              } else {
+                                base64String = "";
+                              }
+
+                              if (base64String) {
+                                orderDetail[k].productImage[f].image = base64String.startsWith(
+                                  "data:"
+                                )
+                                  ? base64String
+                                  : `data:image/jpeg;base64,${base64String}`;
+                              }
+                            } catch (imgError) {
+                              console.error("Error converting image:", imgError);
                             }
                           }
                         }
+
+                        // Gắn ảnh hiển thị ưu tiên: ảnh chi tiết trước, fallback ảnh sản phẩm
+                        if (
+                          orderDetail[k].productImage &&
+                          orderDetail[k].productImage.length > 0
+                        ) {
+                          orderDetail[k].displayImage = orderDetail[k].productImage[0].image;
+                        } else if (orderDetail[k].product?.image && !orderDetail[k].displayImage) {
+                          orderDetail[k].displayImage = orderDetail[k].product.image;
+                        }
+
+                        // Cập nhật productName nếu có nameDetail (ưu tiên nameDetail nếu có)
+                        if (orderDetail[k].productDetail?.nameDetail) {
+                          orderDetail[k].productName = orderDetail[k].productDetail.nameDetail;
+                        }
                       }
                     }
-                  } catch (legacyError) {
-                    console.log("Product detail lookup warning:", legacyError);
+                  } catch (detailSizeError) {
+                    // Bỏ qua lỗi nếu không tìm thấy ProductDetailSize (cấu trúc mới không cần)
+                    console.log(`No ProductDetailSize found for productId ${orderDetail[k].productId}, using direct product data`);
                   }
-
                 } catch (detailError) {
                   console.error(
                     `Error loading order detail ${k}:`,
@@ -776,7 +805,8 @@ let getAllOrdersByUser = (userId) => {
               addressUser[i].order[j].orderDetail = orderDetail;
             } catch (orderError) {
               console.error(
-                `Error processing order ${addressUser[i].order[j]?.id || "unknown"
+                `Error processing order ${
+                  addressUser[i].order[j]?.id || "unknown"
                 }:`,
                 orderError
               );
@@ -1007,20 +1037,13 @@ let paymentOrderSuccess = (data) => {
               });
 
               await db.OrderDetail.bulkCreate(data.arrDataShopCart);
-
-              // Chỉ xóa những sản phẩm đã được đặt hàng (có trong arrDataShopCart)
-              const orderedProductIds = data.arrDataShopCart.map(item => item.productId);
-
-              if (orderedProductIds.length > 0) {
-                // Xóa chỉ những sản phẩm đã được đặt hàng
+              let res = await db.ShopCart.findOne({
+                where: { userId: data.userId, statusId: 0 },
+              });
+              if (res) {
                 await db.ShopCart.destroy({
-                  where: {
-                    userId: data.userId,
-                    productId: { [Op.in]: orderedProductIds },
-                    statusId: 0
-                  },
+                  where: { userId: data.userId },
                 });
-
                 for (let i = 0; i < data.arrDataShopCart.length; i++) {
                   let productDetailSize = await db.ProductDetailSize.findOne({
                     where: { id: data.arrDataShopCart[i].productId },
@@ -1032,7 +1055,7 @@ let paymentOrderSuccess = (data) => {
                 }
               }
               if (data.voucherId && data.userId) {
-                let voucherUses = await db.VoucherUsed.findOne({
+                let voucherUses = await db.VoucherUser.findOne({
                   where: {
                     voucherId: data.voucherId,
                     userId: data.userId,
@@ -1081,20 +1104,13 @@ let paymentOrderVnpaySuccess = (data) => {
       });
 
       await db.OrderDetail.bulkCreate(data.arrDataShopCart);
-
-      // Chỉ xóa những sản phẩm đã được đặt hàng (có trong arrDataShopCart)
-      const orderedProductIds = data.arrDataShopCart.map(item => item.productId);
-
-      if (orderedProductIds.length > 0) {
-        // Xóa chỉ những sản phẩm đã được đặt hàng
+      let res = await db.ShopCart.findOne({
+        where: { userId: data.userId, statusId: 0 },
+      });
+      if (res) {
         await db.ShopCart.destroy({
-          where: {
-            userId: data.userId,
-            productId: orderedProductIds,
-            statusId: 0
-          },
+          where: { userId: data.userId },
         });
-
         for (let i = 0; i < data.arrDataShopCart.length; i++) {
           let productDetailSize = await db.ProductDetailSize.findOne({
             where: { id: data.arrDataShopCart[i].productId },

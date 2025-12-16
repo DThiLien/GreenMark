@@ -17,13 +17,10 @@ let getAllOrders = async (req, res) => {
         let data = await orderService.getAllOrders(req.query);
         return res.status(200).json(data);
     } catch (error) {
-        console.error('Error in getAllOrders:', error);
-        console.error('Stack trace:', error.stack);
-        console.error('Request query:', req.query);
+        console.log(error)
         return res.status(200).json({
             errCode: -1,
-            errMessage: 'Error from server',
-            errorDetails: process.env.NODE_ENV === 'development' ? error.message : undefined
+            errMessage: 'Error from server'
         })
     }
 }
@@ -53,21 +50,13 @@ let updateStatusOrder = async (req, res) => {
 }
 let getAllOrdersByUser = async (req, res) => {
     try {
-        if (!req.query.userId) {
-            return res.status(200).json({
-                errCode: 1,
-                errMessage: 'Missing required parameter: userId'
-            })
-        }
         let data = await orderService.getAllOrdersByUser(req.query.userId);
         return res.status(200).json(data);
     } catch (error) {
-        console.error('Error in getAllOrdersByUser:', error);
-        console.error('Stack trace:', error.stack);
+        console.log(error)
         return res.status(200).json({
             errCode: -1,
-            errMessage: 'Error from server',
-            errorDetails: process.env.NODE_ENV === 'development' ? error.message : undefined
+            errMessage: 'Error from server'
         })
     }
 }
@@ -119,18 +108,7 @@ let confirmOrder = async (req, res) => {
         })
     }
 }
-let getAllOrdersByShipper = async (req, res) => {
-    try {
-        let data = await orderService.getAllOrdersByShipper(req.query);
-        return res.status(200).json(data);
-    } catch (error) {
-        console.log(error)
-        return res.status(200).json({
-            errCode: -1,
-            errMessage: 'Error from server'
-        })
-    }
-}
+
 let paymentOrderVnpay = async (req, res) => {
     try {
         let data = await orderService.paymentOrderVnpay(req);
@@ -176,7 +154,6 @@ module.exports = {
     paymentOrder: paymentOrder,
     paymentOrderSuccess: paymentOrderSuccess,
     confirmOrder: confirmOrder,
-    getAllOrdersByShipper: getAllOrdersByShipper,
     paymentOrderVnpay: paymentOrderVnpay,
     confirmOrderVnpay: confirmOrderVnpay,
     paymentOrderVnpaySuccess: paymentOrderVnpaySuccess,

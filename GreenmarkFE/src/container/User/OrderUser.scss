@@ -68,6 +68,7 @@ $text-sub: #777;
 
       .status-filter-trigger {
         height: 47px;
+        width: 100%;
         border-radius: 7px;
         border: 1.5px solid $border-color;
         margin-bottom: 20px;
@@ -79,6 +80,10 @@ $text-sub: #777;
 
         span {
           font-size: 14px;
+          margin-left: 5px;
+        }
+        i{
+          margin-right: 5px;
         }
       }
 
@@ -131,6 +136,9 @@ $text-sub: #777;
     }
 
     .box-list-order {
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      margin-bottom: 10px;
 
       // Header: Mã đơn + Trạng thái
       .order-header {

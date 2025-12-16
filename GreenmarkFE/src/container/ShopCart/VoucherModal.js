@@ -2,9 +2,8 @@ import React from 'react';
 import { useEffect, useState } from 'react';
 
 import moment from 'moment';
-import { toast } from 'react-toastify';
 
-import { Modal, ModalHeader, ModalFooter, ModalBody, Button } from 'reactstrap';
+import { Modal, ModalFooter, ModalBody, Button } from 'reactstrap';
 import '../User/StoreVoucher.scss';
 import { getAllVoucherByUserIdService } from '../../services/userService';
 import CommonUtils from '../../utils/CommonUtils';
@@ -19,16 +18,16 @@ const VoucherModal = (props) => {
     let handleCloseModal = () => {
         props.closeModal()
     }
-    function compareDates(d1, d2) {
+    function compareDates(date1, date2) {
         //  lon hon la false
         //  be hon la true
 
-        var parts = d1.split('/');
-        var d1 = Number(parts[2] + parts[1] + parts[0]);
-        parts = d2.split('/');
-        var d2 = Number(parts[2] + parts[1] + parts[0]);
-        if (d1 <= d2) return true
-        if (d1 >= d2) return false
+        var parts = date1.split('/');
+        var d1Num = Number(parts[2] + parts[1] + parts[0]);
+        parts = date2.split('/');
+        var d2Num = Number(parts[2] + parts[1] + parts[0]);
+        if (d1Num <= d2Num) return true
+        if (d1Num >= d2Num) return false
 
     }
     useEffect(() => {
@@ -65,14 +64,15 @@ const VoucherModal = (props) => {
             fetchData()
         }
 
-    }, [props.isOpenModal])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [props.id, props.price])
     const handleOnChange = event => {
         const { name, value } = event.target;
 
         if (value !== '') {
-            setInputValues({ ...inputValues, ["activeBtn"]: true, [name]: value })
+            setInputValues({ ...inputValues, activeBtn: true, [name]: value })
         } else {
-            setInputValues({ ...inputValues, ["activeBtn"]: false, [name]: value })
+            setInputValues({ ...inputValues, activeBtn: false, [name]: value })
         }
     };
 

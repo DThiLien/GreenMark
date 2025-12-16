@@ -1,19 +1,11 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { useFetchAllcode } from '../../customize/fetch';
 import { DeleteAllcodeService, getListAllCodeService } from '../../../services/userService';
-import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PAGINATION } from '../../../utils/constant';
 import ReactPaginate from 'react-paginate';
 import CommonUtils from '../../../utils/CommonUtils';
-import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 import FormSearch from '../../../component/Search/FormSearch';
 const ManageSubject = () => {
 
@@ -22,12 +14,9 @@ const ManageSubject = () => {
     const [numberPage, setnumberPage] = useState('')
     const [keyword, setkeyword] = useState('')
     useEffect(() => {
-      
-         
-            fetchData(keyword);
-      
-
-    }, [])
+        fetchData(keyword);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [keyword])
     let fetchData = async (keyword) => {
         let arrData = await getListAllCodeService({
 
@@ -94,7 +83,7 @@ const ManageSubject = () => {
             offset: '',
             keyword:''
         })
-        if(res && res.errCode == 0){
+        if(res && res.errCode === 0){
             await CommonUtils.exportExcel(res.data,"Danh sách chủ đề","ListSubject")
         }
     }
@@ -137,9 +126,9 @@ const ManageSubject = () => {
                                                 <td>{item.value}</td>
                                                 <td>{item.code}</td>
                                                 <td>
-                                                    <Link to={`/admin/edit-Brand/${item.id}`}>Edit</Link>
+                                                    <Link to={`/admin/edit-subject/${item.id}`}>Edit</Link>
                                                     &nbsp; &nbsp;
-                                                    <a href="#" onClick={(event) => handleDeleteSubject(event, item.id)} >Delete</a>
+                                                    <button type="button" onClick={(event) => handleDeleteSubject(event, item.id)} style={{ background: 'none', border: 'none', color: '#007bff', cursor: 'pointer', textDecoration: 'underline' }}>Delete</button>
                                                 </td>
                                             </tr>
                                         )

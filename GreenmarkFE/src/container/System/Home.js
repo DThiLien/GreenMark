@@ -67,8 +67,8 @@ const Home = () => {
     loadStatusOrder()
     loadStatisticOrderByMonth(moment(year).format("YYYY"))
     loadStatisticOrderByDay(moment(year).format("YYYY"), moment(new Date()).format("M"))
-
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year])
 
   const dataPie = {
     labels: CountStatusOrder.arrayLable,
@@ -126,7 +126,7 @@ const Home = () => {
   let loadCountCard = async () => {
 
     let res = await getCountCardStatistic()
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       setCountCard(res.data)
     }
 
@@ -136,11 +136,11 @@ const Home = () => {
   let loadStatusOrder = async () => {
 
     let res = await getCountStatusOrder({
-      oneDate: type == 'day' ? startDate : DateTime,
+      oneDate: type === 'day' ? startDate : DateTime,
       twoDate: endDate,
       type: type
     })
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       setCountStatusOrder(res.data)
     }
   }
@@ -150,13 +150,13 @@ const Home = () => {
   }
   let loadStatisticOrderByMonth = async (year) => {
     let res = await getStatisticByMonth(year)
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       setStatisticOrderByMonth(res.data)
     }
   }
   let loadStatisticOrderByDay = async (year, month) => {
     let res = await getStatisticByDay({ year, month })
-    if (res && res.errCode == 0) {
+    if (res && res.errCode === 0) {
       setStatisticOrderByDay(res.data)
     }
   }
@@ -238,7 +238,7 @@ const Home = () => {
               </div>
             </div>
             <div className="form-row">
-              {type == "day" &&
+              {type === "day" &&
                 <>
 
                   <div className="form-group col-md-8">
@@ -259,7 +259,7 @@ const Home = () => {
 
                 </>
               }
-              {type == "month" &&
+              {type === "month" &&
                 <>
                   <div className="form-group col-md-8">
                     <label htmlFor="inputCity">Chọn tháng</label>
@@ -273,7 +273,7 @@ const Home = () => {
                   </div>
                 </>
               }
-              {type == "year" &&
+              {type === "year" &&
                 <>
                   <div className="form-group col-md-8">
                     <label htmlFor="inputCity">Chọn năm</label>

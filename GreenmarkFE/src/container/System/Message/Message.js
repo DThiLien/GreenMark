@@ -1,17 +1,6 @@
 import React from 'react';
 import { useEffect, useState ,useRef} from 'react';
-import { useFetchAllcode } from '../../customize/fetch';
 import {  listRoomOfAdmin} from '../../../services/userService';
-import moment from 'moment';
-import { toast } from 'react-toastify';
-
-import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect
-} from "react-router-dom";
 import MessageDisscution from '../../Message/MessageDisscution';
 import ChatWindow from '../../Message/ChatWindow';
 import socketIOClient from "socket.io-client";
@@ -40,7 +29,8 @@ const Message = () => {
       return () => {
         socketRef.current.disconnect();
       };
-  },[])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[host])
  let handleClickRoom = (roomId)=>{
     socketRef.current.emit('loadRoomClient')
     setselectedRoom(roomId)
@@ -48,7 +38,7 @@ const Message = () => {
  }
  let fetchListRoom = async() =>{
   let res = await listRoomOfAdmin()
-  if(res && res.errCode==0){
+  if(res && res.errCode===0){
     setdataRoom(res.data)
   }
 }

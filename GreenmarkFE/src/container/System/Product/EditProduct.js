@@ -8,14 +8,23 @@ import './AddProduct.scss';
 import { getDetailProductByIdService, UpdateProductService } from '../../../services/userService';
 const EditProduct = (props) => {
     const { id } = useParams();
-    const { data: dataBrand } = useFetchAllcode('BRAND');
     const { data: dataCategory } = useFetchAllcode('CATEGORY')
 
     const [inputValues, setInputValues] = useState({
-        brandId: '', categoryId: '', name: '',
+        categoryId: '', name: '',
         madeby: '', material: '',
     });
 
+    let setStateProduct = (data) => {
+        setInputValues({
+            ...inputValues,
+            categoryId: data.categoryId,
+            name: data.name,
+            madeby: data.madeby,
+            material: data.material,
+        })
+
+    }
     useEffect(() => {
         let fetchProduct = async () => {
             let res = await getDetailProductByIdService(id)
@@ -24,18 +33,8 @@ const EditProduct = (props) => {
             }
         }
         fetchProduct();
-    }, [])
-    let setStateProduct = (data) => {
-        setInputValues({
-            ...inputValues,
-            ["brandId"]: data.brandId,
-            ["categoryId"]: data.categoryId,
-            ["name"]: data.name,
-            ["madeby"]: data.madeby,
-            ["material"]: data.material,
-        })
-
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id])
     const handleOnChange = event => {
         const { name, value } = event.target;
         setInputValues({ ...inputValues, [name]: value });
@@ -46,7 +45,6 @@ const EditProduct = (props) => {
             name: inputValues.name,
             material: inputValues.material,
             madeby: inputValues.madeby,
-            brandId: inputValues.brandId,
             categoryId: inputValues.categoryId,
             id: id
         })
@@ -95,19 +93,6 @@ const EditProduct = (props) => {
                                     }
                                 </select>
                             </div>
-                            <div className="form-group col-md-6">
-                                <label htmlFor="inputPassword4">Nhãn hàng</label>
-                                <select value={inputValues.brandId} name="brandId" onChange={(event) => handleOnChange(event)} id="inputState" className="form-control">
-                                    {dataBrand && dataBrand.length > 0 &&
-                                        dataBrand.map((item, index) => {
-                                            return (
-                                                <option key={index} value={item.code}>{item.value}</option>
-                                            )
-                                        })
-                                    }
-                                </select>
-                            </div>
-
                         </div>
 
 

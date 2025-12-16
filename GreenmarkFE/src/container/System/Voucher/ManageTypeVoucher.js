@@ -1,22 +1,14 @@
 import React from "react";
 import { useEffect, useState } from "react";
-import { useFetchAllcode } from "../../customize/fetch";
 import {
   deleteTypeVoucherService,
   getAllTypeVoucher,
 } from "../../../services/userService";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { PAGINATION } from "../../../utils/constant";
 import ReactPaginate from "react-paginate";
 import CommonUtils from "../../../utils/CommonUtils";
-import {
-  BrowserRouter as Router,
-  Switch,
-  Route,
-  Link,
-  Redirect,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 const ManageTypeVoucher = () => {
   const [dataTypeVoucher, setdataTypeVoucher] = useState([]);
   const [count, setCount] = useState("");
@@ -127,7 +119,7 @@ const ManageTypeVoucher = () => {
                         <td>{index + 1}</td>
                         <td>{item.typeVoucherData.value}</td>
                         <td>
-                          {item.typeVoucher == "percent"
+                          {item.typeVoucher === "percent"
                             ? item.value + "%"
                             : CommonUtils.formatter.format(item.value)}
                         </td>

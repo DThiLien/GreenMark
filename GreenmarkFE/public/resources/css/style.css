@@ -174,7 +174,7 @@ ul {
 }
 
 .header_area .navbar .icons:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 @media (max-width: 992px) {
@@ -201,7 +201,7 @@ ul {
 
 .header_area .navbar .nav .nav-item:hover .nav-link,
 .header_area .navbar .nav .nav-item.active .nav-link {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .header_area .navbar .nav .nav-item.submenu {
@@ -272,7 +272,7 @@ ul {
 }
 
 .header_area .navbar .nav .nav-item.submenu ul .nav-item:hover .nav-link {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
 }
 
@@ -406,7 +406,7 @@ ul {
 }
 
 .top_menu .right_side li:hover a {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .top_menu .ac_btn {
@@ -425,16 +425,16 @@ ul {
 }
 
 .top_menu .ac_btn:hover {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
-  border-color: #71cd14;
+  border-color: #359F5D;
 }
 
 .top_menu .dn_btn {
   line-height: 28px;
-  border: 1px solid #71cd14;
+  border: 1px solid #359F5D;
   display: inline-block;
-  background: #71cd14;
+  background: #359F5D;
   padding: 0px 19px;
   font-size: 12px;
   font-family: "Roboto", sans-serif;
@@ -448,7 +448,7 @@ ul {
 .top_menu .dn_btn:hover {
   background: transparent;
   color: #2a2a2a;
-  border-color: #71cd14;
+  border-color: #359F5D;
 }
 
 .top_menu .lan_pack {
@@ -518,7 +518,7 @@ ul {
 }
 
 .home_banner_area .banner_inner .banner_content h3 span {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .home_banner_area .banner_inner .banner_content h4 {
@@ -652,7 +652,7 @@ ul {
 }
 
 .banner_area .banner_inner .banner_content .page_link a:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .offer_area {
@@ -775,7 +775,7 @@ ul {
 }
 
 .single-blog .meta-top a:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .single-blog h4 {
@@ -817,11 +817,11 @@ ul {
 }
 
 .single-blog:hover h4 {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .single-blog:hover .blog_btn {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .l_blog_item .l_blog_text .date {
@@ -843,7 +843,7 @@ ul {
 }
 
 .l_blog_item .l_blog_text h4:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .l_blog_item .l_blog_text p {
@@ -869,7 +869,7 @@ ul {
 }
 
 .causes_slider .owl-dots .owl-dot.active {
-  background: #71cd14;
+  background: #359F5D;
 }
 
 .causes_item {
@@ -892,7 +892,7 @@ ul {
 .causes_item .causes_img .c_parcent span {
   width: 70%;
   height: 3px;
-  background: #71cd14;
+  background: #359F5D;
   position: absolute;
   left: 0px;
   bottom: 0px;
@@ -903,7 +903,7 @@ ul {
   position: absolute;
   right: -10px;
   bottom: 0px;
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
   padding: 0px 5px;
 }
@@ -921,7 +921,7 @@ ul {
 }
 
 .causes_item .causes_text h4:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .causes_item .causes_text p {
@@ -933,11 +933,11 @@ ul {
 
 .causes_item .causes_bottom a {
   width: 50%;
-  border: 1px solid #71cd14;
+  border: 1px solid #359F5D;
   text-align: center;
   float: left;
   line-height: 50px;
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -998,7 +998,7 @@ ul {
 }
 
 .tags .tag_btn:before {
-  background: #71cd14;
+  background: #359F5D;
 }
 
 .tags .tag_btn + .tag_btn {
@@ -1149,7 +1149,7 @@ ul {
   left: 10px;
   display: block;
   color: #fff;
-  background: #71cd14;
+  background: #359F5D;
   padding: 8px 15px;
   border-radius: 5px;
 }
@@ -1296,7 +1296,7 @@ ul {
 }
 
 .blog_right_sidebar .post_category_widget .cat-list li:hover a {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .blog_right_sidebar .popular_post_widget .post_item .media-body {
@@ -1313,7 +1313,7 @@ ul {
 }
 
 .blog_right_sidebar .popular_post_widget .post_item .media-body h3:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .blog_right_sidebar .popular_post_widget .post_item .media-body p {
@@ -1343,7 +1343,7 @@ ul {
 }
 
 .blog_right_sidebar .tag_cloud_widget ul li a:hover {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
 }
 
@@ -1459,7 +1459,7 @@ ul {
 .single-post-area .quotes {
   background: #fff;
   padding: 15px 15px 15px 20px;
-  border-left: 2px solid #71cd14;
+  border-left: 2px solid #359F5D;
 }
 
 @media (min-width: 768px) {
@@ -1528,7 +1528,7 @@ ul {
 
 .single-post-area .navigation-top .social-icons li:hover i,
 .single-post-area .navigation-top .social-icons li:hover span {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .single-post-area .blog-author {
@@ -1743,7 +1743,7 @@ ul {
 }
 
 .comments-area .btn-reply:hover {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .comment-form {
@@ -1867,7 +1867,7 @@ ul {
 }
 
 .form-contact label {
-  color: #71cd14;
+  color: #359F5D;
   font-size: 14px;
 }
 
@@ -1927,26 +1927,26 @@ ul {
 
 .sample-text-area p b {
   font-weight: bold;
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .sample-text-area p i {
-  color: #71cd14;
+  color: #359F5D;
   font-style: italic;
 }
 
 .sample-text-area p sup {
-  color: #71cd14;
+  color: #359F5D;
   font-style: italic;
 }
 
 .sample-text-area p sub {
-  color: #71cd14;
+  color: #359F5D;
   font-style: italic;
 }
 
 .sample-text-area p u {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .elements_button .title_color {
@@ -2090,12 +2090,12 @@ ul {
 
 .link-border {
   background: transparent;
-  border: 1px solid #71cd14;
-  color: #71cd14;
+  border: 1px solid #359F5D;
+  color: #359F5D;
 }
 
 .link-border:before {
-  background: #71cd14;
+  background: #359F5D;
 }
 
 .radius {
@@ -3424,31 +3424,31 @@ h6 {
 
 .main_btn2:hover {
   background: transparent;
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .submit_btn {
   display: inline-block;
-  background: #71cd14;
+  background: #359F5D;
   padding: 0px 30px;
   color: #fff;
   font-family: "Roboto", sans-serif;
   font-size: 14px;
   font-weight: 500;
   line-height: 38px;
-  border: 1px solid #71cd14;
+  border: 1px solid #359F5D;
   border-radius: 0px;
   outline: none !important;
   box-shadow: none !important;
   text-align: center;
-  border: 1px solid #71cd14;
+  border: 1px solid #359F5D;
   cursor: pointer;
   transition: all 300ms linear 0s;
 }
 
 .submit_btn:hover {
   background: transparent;
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .white_bg_btn {
@@ -3470,9 +3470,9 @@ h6 {
 }
 
 .white_bg_btn:hover {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
-  border-color: #71cd14;
+  border-color: #359F5D;
 }
 
 .org_btn {
@@ -3572,23 +3572,12 @@ h6 {
 
 .single-product .product-img .p_icon a:hover {
   color: #fff;
-  background: #71cd14;
+  background: #359F5D;
 }
 
-.single-product .product-btm {
-  padding: 22px 25px 18px;
-  border: 1px solid #f0f2f1;
-  text-align: left;
-}
 
-.single-product .product-btm h4 {
-  color: #4a4a4a;
-  font-size: 14px;
-  font-weight: 400;
-  text-transform: uppercase;
-  margin-bottom: 0px;
-  transition: all 300ms linear 0s;
-}
+
+
 
 .single-product .product-btm h5 {
   margin-bottom: 0px;
@@ -3609,7 +3598,7 @@ h6 {
 }
 
 .single-product:hover .product-btm h4 {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .latest_product_inner {
@@ -3721,7 +3710,7 @@ h6 {
   left: 0px;
   width: 100%;
   height: 1px;
-  background: #71cd14;
+  background: #359F5D;
 }
 
 .p_filter_widgets .widgets_inner {
@@ -3771,8 +3760,8 @@ h6 {
 
 .p_filter_widgets .list li.active a:before,
 .p_filter_widgets .list li:hover a:before {
-  background: #71cd14;
-  border-color: #71cd14;
+  background: #359F5D;
+  border-color: #359F5D;
 }
 
 .p_filter_widgets .list li:last-child {
@@ -3794,7 +3783,7 @@ h6 {
   width: 16px;
   border-radius: 50%;
   border: none;
-  background: #71cd14;
+  background: #359F5D;
   outline: none !important;
   box-shadow: none;
   top: -6px;
@@ -3991,7 +3980,7 @@ h6 {
 .s_product_text h2 {
   font-size: 24px;
   font-weight: bold;
-  color: #71cd14;
+  color: #359F5D;
   margin-bottom: 15px;
 }
 
@@ -4016,7 +4005,7 @@ h6 {
 }
 
 .s_product_text .list li a.active {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .s_product_text .list li a.active span {
@@ -4140,9 +4129,9 @@ h6 {
 }
 
 .product_description_area .nav.nav-tabs li a.active {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
-  border-color: #71cd14;
+  border-color: #359F5D;
 }
 
 .product_description_area .tab-content {
@@ -4164,7 +4153,7 @@ h6 {
 }
 
 .product_description_area .tab-content .total_rate .box_total h4 {
-  color: #71cd14;
+  color: #359F5D;
   font-size: 48px;
   font-weight: bold;
 }
@@ -4297,8 +4286,8 @@ h6 {
 }
 
 .review_item .media .media-body .reply_btn:hover {
-  background: #71cd14;
-  border-color: #71cd14;
+  background: #359F5D;
+  border-color: #359F5D;
   color: #fff;
 }
 
@@ -4562,7 +4551,7 @@ h6 {
   height: 10px;
   width: 10px;
   border-radius: 50%;
-  background: #71cd14;
+  background: #359F5D;
   display: inline-block;
   position: absolute;
   right: 3px;
@@ -4667,7 +4656,7 @@ h6 {
 }
 
 .check_title h2 a {
-  color: #71cd14;
+  color: #359F5D;
   text-decoration: underline;
 }
 
@@ -4814,9 +4803,9 @@ h6 {
 }
 
 .tp_btn:hover {
-  background: #71cd14;
+  background: #359F5D;
   color: #fff;
-  border-color: #71cd14;
+  border-color: #359F5D;
 }
 
 .billing_details h3 {
@@ -4886,7 +4875,7 @@ h6 {
 }
 
 .billing_details .contact_form .form-group .creat_account a {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .order_box {
@@ -4990,8 +4979,8 @@ h6 {
 }
 
 .order_box .payment_item.active h4:before {
-  background: #71cd14;
-  border-color: #71cd14;
+  background: #359F5D;
+  border-color: #359F5D;
 }
 
 .order_box .creat_account {
@@ -5005,7 +4994,7 @@ h6 {
 }
 
 .order_box .creat_account a {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .order_box .main_btn {
@@ -5154,8 +5143,8 @@ h6 {
 }
 
 .radion_btn input[type="radio"]:checked ~ .check {
-  border: 1px solid #71cd14;
-  background: #71cd14;
+  border: 1px solid #359F5D;
+  background: #359F5D;
 }
 
 .radion_btn input[type="radio"]:checked ~ .check::before {
@@ -5285,7 +5274,7 @@ h6 {
 .footer-area .single-footer-widget .click-btn {
   font-size: 12px;
   text-transform: uppercase;
-  background: #71cd14;
+  background: #359F5D;
   color: #ffffff;
   border-radius: 0;
   border-top-left-radius: 0px;
@@ -5317,7 +5306,7 @@ h6 {
 
 .footer-area .footer-bottom a,
 .footer-area .footer-bottom span {
-  color: #71cd14;
+  color: #359F5D;
 }
 
 .footer-area .footer-bottom span {
@@ -5344,5 +5333,5 @@ h6 {
 }
 
 .footer-area .footer-bottom .footer-social a:hover {
-  background: #71cd14;
+  background: #359F5D;
 }

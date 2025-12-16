@@ -1,5 +1,4 @@
 import React, { useEffect, useState,useRef } from 'react';
-import { useParams } from "react-router-dom";
 import ChatWindow from './ChatWindow';
 import MessageDisscution from './MessageDisscution';
 import './MessagePage.scss';
@@ -12,7 +11,7 @@ function MessagePage(props) {
   const [dataUser, setdataUser] = useState({})
   const host = process.env.REACT_APP_BACKEND_URL;
   const socketRef = useRef();
-  const [id, setId] = useState();
+  const [, setId] = useState();
   useEffect(()=>{
     socketRef.current = socketIOClient.connect(host)
     const userData = JSON.parse(localStorage.getItem('userData'));
@@ -45,9 +44,8 @@ function MessagePage(props) {
         socketRef.current.disconnect();
       };
     }
-   
-
-  },[])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[host])
  let handleClickRoom = (roomId)=>{
   
   socketRef.current.emit('loadRoomClient')
@@ -56,7 +54,7 @@ function MessagePage(props) {
  }
  let fetchListRoom = async(userId) =>{
   let res = await listRoomOfUser(userId)
-  if(res && res.errCode==0){
+  if(res && res.errCode===0){
     setdataRoom(res.data)
   }
 }

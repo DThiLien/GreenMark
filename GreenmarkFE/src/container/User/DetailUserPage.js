@@ -1,13 +1,12 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import DatePicker from '../../component/input/DatePicker';
 import GenderDropdown from '../../component/input/GenderDropdown';
 import moment from 'moment'
 import { getDetailUserById, UpdateUserService, handleSendVerifyEmail } from '../../services/userService';
-import { useFetchAllcode } from '../../container/customize/fetch';
 import CommonUtils from '../../utils/CommonUtils';
 import Lightbox from 'react-image-lightbox';
 import 'react-image-lightbox/style.css';
@@ -21,7 +20,6 @@ function DetailUserPage(props) {
         firstName: '', lastName: '', fullname: '', address: '', phonenumber: '', genderId: '', dob: '', roleId: '', email: '', image: '', isActiveEmail: '', imageReview: '', isOpen: false, country: 'Việt Nam'
     });
     useEffect(() => {
-
         let fetchUser = async () => {
             let res = await getDetailUserById(id)
             if (res && res.errCode === 0) {
@@ -29,8 +27,8 @@ function DetailUserPage(props) {
             }
         }
         fetchUser();
-
-    }, [id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, setStateUser])
 
     let setStateUser = (data) => {
         const fullname = `${data.firstName || ''} ${data.lastName || ''}`.trim();
@@ -118,7 +116,7 @@ function DetailUserPage(props) {
         else {
             let base64 = await CommonUtils.getBase64(file);
             let objectUrl = URL.createObjectURL(file)
-            setInputValues({ ...inputValues, ["image"]: base64, ["imageReview"]: objectUrl })
+            setInputValues({ ...inputValues, image: base64, imageReview: objectUrl })
 
         }
     }
@@ -126,8 +124,8 @@ function DetailUserPage(props) {
     let handleDeleteImage = () => {
         setInputValues({ 
             ...inputValues, 
-            ["image"]: "https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg",
-            ["imageReview"]: null
+            image: "https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg",
+            imageReview: null
         })
     }
     let openPreviewImage = (url) => {
@@ -135,8 +133,8 @@ function DetailUserPage(props) {
 
         setInputValues({
             ...inputValues,
-            ["isOpen"]: true,
-            ["imageReview"]: url
+            isOpen: true,
+            imageReview: url
         })
 
     }
@@ -314,7 +312,7 @@ function DetailUserPage(props) {
             {
                 inputValues.isOpen === true &&
                 <Lightbox mainSrc={inputValues.imageReview}
-                    onCloseRequest={() => setInputValues({ ...inputValues, ["isOpen"]: false })}
+                    onCloseRequest={() => setInputValues({ ...inputValues, isOpen: false })}
                 />
             }
         </div>

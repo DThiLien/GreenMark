@@ -14,12 +14,10 @@ const ManageProduct = () => {
     const [totalCount, setTotalCount] = useState(0)
     const [keyword, setkeyword] = useState('')
     const [categoryId, setCategoryId] = useState('ALL')
-    const [classificationId, setClassificationId] = useState('ALL')
     const [statusId, setStatusId] = useState('ALL')
     const [isLoadingMore, setIsLoadingMore] = useState(false)
 
     const [categories, setCategories] = useState([])
-    const [classifications, setClassifications] = useState([])
     const [statusOptions] = useState([
         { code: 'ALL', value: 'Tất cả' },
         { code: 'S1', value: 'Đang hoạt động' },
@@ -42,7 +40,7 @@ const ManageProduct = () => {
     useEffect(() => {
         loadProduct(keyword, true)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [categoryId, classificationId, statusId])
+    }, [categoryId, statusId])
 
     let loadCategories = async () => {
         let res = await getAllCodeService('CATEGORY')
@@ -58,7 +56,6 @@ const ManageProduct = () => {
 
             const params = {
                 categoryId: categoryId || 'ALL',
-                classificationId: classificationId || 'ALL',
                 statusId: statusId || 'ALL',
                 keyword: searchKeyword || '',
                 limit: PAGINATION.pagerow,
@@ -70,7 +67,6 @@ const ManageProduct = () => {
                 sortName: '',
                 sortPrice: '',
                 categoryId: params.categoryId,
-                classificationId: params.classificationId,
                 statusId: params.statusId,
                 limit: params.limit,
                 offset: params.offset,
@@ -89,18 +85,6 @@ const ManageProduct = () => {
                 }
 
                 console.log('Filtered data after status filter:', filteredData.length)
-
-                // Extract unique classifications from products for filter dropdown
-                const uniqueClassifications = {}
-                filteredData.forEach(item => {
-                    if (item.classificationData && item.classificationData.code) {
-                        uniqueClassifications[item.classificationData.code] = {
-                            code: item.classificationData.code,
-                            value: item.classificationData.name || item.classificationData.code
-                        }
-                    }
-                })
-                setClassifications(Object.values(uniqueClassifications))
 
                 if (reset) {
                     setdataProduct(filteredData)
@@ -147,11 +131,6 @@ const ManageProduct = () => {
 
     let handleOnChangeCategory = (e) => {
         setCategoryId(e.target.value)
-        // Will be reset in useEffect
-    }
-
-    let handleOnChangeClassification = (e) => {
-        setClassificationId(e.target.value)
         // Will be reset in useEffect
     }
 
@@ -229,17 +208,6 @@ const ManageProduct = () => {
                 >
                     <option value="ALL">Danh mục</option>
                     {categories.map((item, index) => (
-                        <option key={index} value={item.code}>{item.value}</option>
-                    ))}
-                </select>
-
-                <select
-                    className="filter-dropdown"
-                    value={classificationId}
-                    onChange={handleOnChangeClassification}
-                >
-                    <option value="ALL">Phân loại</option>
-                    {classifications.map((item, index) => (
                         <option key={index} value={item.code}>{item.value}</option>
                     ))}
                 </select>
@@ -328,9 +296,6 @@ const ManageProduct = () => {
                                         <div className="product-category-tags">
                                             {item.categoryData?.name && (
                                                 <span className="category-tag">{item.categoryData.name}</span>
-                                            )}
-                                            {item.classificationData?.name && (
-                                                <span className="classification-tag">{item.classificationData.name}</span>
                                             )}
                                         </div>
                                     </div>

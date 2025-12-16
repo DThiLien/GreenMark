@@ -13,6 +13,7 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
     const [productCode, setProductCode] = useState('');
     const [productName, setProductName] = useState('');
     const [brand, setBrand] = useState('');
+    const [origin, setOrigin] = useState('');
     const [categoryId, setCategoryId] = useState('');
     const [classificationId, setClassificationId] = useState('');
     const [status, setStatus] = useState('S1');
@@ -86,6 +87,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                 
                 // Set brand
                 setBrand(productData.brand || '');
+                
+                // Set origin
+                setOrigin(productData.origin || '');
                 
                 // Set category
                 if (productData.categoryId) {
@@ -182,6 +186,7 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
         setProductCode('');
         setProductName('');
         setBrand('');
+        setOrigin('');
         setCategoryId('');
         setClassificationId('');
         setStatus('S1');
@@ -207,43 +212,21 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
             return;
         }
         
-        // Validate file size ban đầu (10MB)
-        if (file.size > 10 * 1024 * 1024) {
-            toast.error('Kích thước file ban đầu không được quá 10MB');
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Kích thước file không được quá 5MB');
             return;
         }
         
-        try {
-            // Nén ảnh: max width/height 800px, quality 0.7, max size 1MB
-            toast.info('Đang nén ảnh...', { autoClose: 2000 });
-            const compressedFile = await CommonUtils.compressImage(file, 800, 800, 0.7, 1);
-            
-            // Kiểm tra kích thước sau khi nén
-            const compressedSizeMB = (compressedFile.size / (1024 * 1024)).toFixed(2);
-            console.log(`Kích thước ảnh sau khi nén: ${compressedSizeMB}MB`);
-            
-            let dataUrl = await CommonUtils.getBase64(compressedFile);
-            // Extract base64 part from data URL
-            let base64String = dataUrl;
-            if (dataUrl.includes(',')) {
-                base64String = dataUrl.split(',')[1];
-            }
-            
-            // Kiểm tra kích thước base64 (thường lớn hơn ~33% so với file gốc)
-            const base64SizeMB = (base64String.length * 3 / 4 / (1024 * 1024)).toFixed(2);
-            console.log(`Kích thước base64: ${base64SizeMB}MB`);
-            
-            if (parseFloat(base64SizeMB) > 3) {
-                toast.warning(`Cảnh báo: Kích thước ảnh sau khi nén vẫn còn lớn (${base64SizeMB}MB). Có thể gây lỗi khi lưu.`);
-            }
-            
-            let objectUrl = URL.createObjectURL(compressedFile);
-            setImage(base64String);
-            setImageReview(objectUrl);
-        } catch (error) {
-            console.error('Error compressing image:', error);
-            toast.error('Lỗi khi nén ảnh. Vui lòng thử lại với ảnh khác.');
+        let dataUrl = await CommonUtils.getBase64(file);
+        // Extract base64 part from data URL
+        let base64String = dataUrl;
+        if (dataUrl.includes(',')) {
+            base64String = dataUrl.split(',')[1];
         }
+        let objectUrl = URL.createObjectURL(file);
+        setImage(base64String);
+        setImageReview(objectUrl);
     };
 
     const handleDeleteImage = () => {
@@ -272,10 +255,7 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
             toast.error('Vui lòng chọn danh mục');
             return;
         }
-        if (!classificationId) {
-            toast.error('Vui lòng chọn phân loại');
-            return;
-        }
+        // classificationId is optional, no validation needed
         if (!originalPrice || parseFloat(originalPrice) <= 0) {
             toast.error('Vui lòng nhập giá gốc hợp lệ');
             return;
@@ -301,8 +281,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                     name: productName,
                     description: description || '',
                     categoryId: categoryIdForAPI,
-                    classificationId: classificationId,
+                    classificationId: classificationId || null,
                     brand: brand,
+                    origin: origin,
                     originalPrice: parseFloat(originalPrice),
                     discountPrice: parseFloat(sellingPrice),
                     image: image,
@@ -310,7 +291,6 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                     statusId: status
                 });
 
-                // Axios interceptor tự động unwrap response.data, nên res đã là response body
                 if (res && res.errCode === 0) {
                     toast.success("Cập nhật sản phẩm thành công");
                     handleClose();
@@ -318,9 +298,7 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                         onSuccess();
                     }
                 } else {
-                    const errorMessage = res?.errMessage || "Cập nhật sản phẩm thất bại";
-                    console.error('Error updating product:', res);
-                    toast.error(errorMessage);
+                    toast.error(res?.errMessage || "Cập nhật sản phẩm thất bại");
                 }
             } else {
                 // Create new product
@@ -328,8 +306,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                     name: productName,
                     description: description || '',
                     categoryId: categoryIdForAPI,
-                    classificationId: classificationId,
+                    classificationId: classificationId || null,
                     brand: brand,
+                    origin: origin,
                     originalPrice: parseFloat(originalPrice),
                     discountPrice: parseFloat(sellingPrice),
                     image: image,
@@ -337,8 +316,6 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                     statusId: status
                 });
 
-                // Axios interceptor tự động unwrap response.data, nên res đã là response body
-                // res có thể là { errCode: 0, errMessage: 'ok' } hoặc { errCode: -1, errMessage: '...' }
                 if (res && res.errCode === 0) {
                     toast.success("Thêm sản phẩm thành công");
                     resetForm();
@@ -347,24 +324,12 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                         onSuccess();
                     }
                 } else {
-                    // Hiển thị thông báo lỗi chi tiết từ server
-                    const errorMessage = res?.errMessage || "Thêm sản phẩm thất bại";
-                    console.error('Error creating product:', res);
-                    toast.error(errorMessage);
+                    toast.error(res?.errMessage || "Thêm sản phẩm thất bại");
                 }
             }
         } catch (error) {
             console.error(`Error ${isEditMode ? 'updating' : 'creating'} product:`, error);
-            
-            // Xử lý lỗi network
-            if (error.message && error.message.includes('Network Error')) {
-                toast.error("Không thể kết nối đến server. Vui lòng kiểm tra backend server có đang chạy không.");
-            } else if (error.response) {
-                // Lỗi từ server
-                toast.error(error.response.data?.errMessage || `${isEditMode ? 'Cập nhật' : 'Thêm'} sản phẩm thất bại`);
-            } else {
-                toast.error(`${isEditMode ? 'Cập nhật' : 'Thêm'} sản phẩm thất bại: ${error.message || 'Lỗi không xác định'}`);
-            }
+            toast.error(`${isEditMode ? 'Cập nhật' : 'Thêm'} sản phẩm thất bại`);
         }
     };
 
@@ -476,6 +441,20 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                             </div>
                             <div className="form-group">
                                 <label>
+                                    Xuất xứ
+                                </label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Vui lòng nhập"
+                                    value={origin}
+                                    onChange={(e) => setOrigin(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <div className="form-row">
+                            <div className="form-group">
+                                <label>
                                     Danh mục <span className="required">*</span>
                                 </label>
                                 <select
@@ -491,11 +470,9 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                                     ))}
                                 </select>
                             </div>
-                        </div>
-                        <div className="form-row">
                             <div className="form-group">
                                 <label>
-                                    Phân loại <span className="required">*</span>
+                                    Phân loại
                                 </label>
                                 <select
                                     className="form-control"
@@ -517,6 +494,8 @@ const AddProductModal = ({ isOpen, onClose, onSuccess, product = null }) => {
                                     <small className="form-text text-muted">Danh mục này chưa có phân loại</small>
                                 )}
                             </div>
+                        </div>
+                        <div className="form-row">
                             <div className="form-group">
                                 <label>
                                     Trạng thái <span className="required">*</span>

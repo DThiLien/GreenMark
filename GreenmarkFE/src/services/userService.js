@@ -110,7 +110,6 @@ const getAllProductUser = (data) => {
   if (data.categoryId) params.append("categoryId", data.categoryId);
   if (data.classificationId)
     params.append("classificationId", data.classificationId);
-  if (data.brandId) params.append("brandId", data.brandId);
   if (data.keyword) params.append("keyword", data.keyword);
   return axios.get(`/api/get-all-product-user?${params.toString()}`);
 };
@@ -461,27 +460,6 @@ const getAllSupplier = (data) => {
     `/api/get-all-supplier?limit=${data.limit}&offset=${data.offset}&keyword=${data.keyword}`
   );
 };
-//=======================RECEIPT==========================//
-const createNewReceiptService = (data) => {
-  return axios.post(`/api/create-new-receipt`, data);
-};
-const updateReceiptService = (data) => {
-  return axios.put(`/api/update-receipt`, data);
-};
-const deleteReceiptService = (data) => {
-  return axios.delete(`/api/delete-receipt`, data);
-};
-const getDetailReceiptByIdService = (id) => {
-  return axios.get(`/api/get-detail-receipt?id=${id}`);
-};
-const getAllReceipt = (data) => {
-  return axios.get(
-    `/api/get-all-receipt?limit=${data.limit}&offset=${data.offset}`
-  );
-};
-const createNewReceiptDetailService = (data) => {
-  return axios.post(`/api/create-new-detail-receipt`, data);
-};
 //======================THIRTY SERVICE==========================//
 const getExchangeRate = () => {
   return axios.get(`/api/get-exchange-rate`);
@@ -590,12 +568,6 @@ export {
   deleteSupplierService,
   getDetailSupplierByIdService,
   getAllSupplier,
-  createNewReceiptService,
-  getAllReceipt,
-  getDetailReceiptByIdService,
-  deleteReceiptService,
-  updateReceiptService,
-  createNewReceiptDetailService,
   getStatisticOverturn,
   getStatisticProfit,
   getProductShopcartService,

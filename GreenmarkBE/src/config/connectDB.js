@@ -1,7 +1,12 @@
-const { Sequelize } = require('sequelize');
+import { Sequelize } from 'sequelize';
+import fs from 'fs';
+import path from 'path';
 
+// For Babel compatibility, use process.cwd() relative path
 const env = process.env.NODE_ENV || 'development';
-const config = require(__dirname + '/config.json')[env];
+const configPath = path.resolve(process.cwd(), 'src', 'config', 'config.json');
+const configData = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+const config = configData[env];
 
 // Sử dụng cấu hình từ config.json
 const sequelize = new Sequelize(config.database, config.username, config.password, {
@@ -45,4 +50,4 @@ let connectDB = async () => {
     }
 }
 
-module.exports = connectDB;
+export default connectDB;

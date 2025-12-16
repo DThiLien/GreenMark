@@ -1,13 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { toast } from 'react-toastify';
 import {paymentOrderSuccessService} from '../../services/userService'
 import {
-    BrowserRouter as Router,
-    Switch,
-    Route,
-    Link,
-    Redirect,
-    useParams,
     useLocation
 } from "react-router-dom";
 
@@ -21,6 +15,16 @@ function useQuery() {
 function PaymentSuccess(props) {
     let query = useQuery();
     
+    let createNewOrder = async (data) =>{
+        let res = await paymentOrderSuccessService(data)
+        if(res && res.errCode === 0){
+            toast.success("Thanh toán hóa đơn thành công")
+            // Không redirect nữa vì đã ở trang PaymentSuccess
+            // Người dùng có thể tự điều hướng đến trang danh sách đơn hàng nếu muốn
+        }else{
+            toast.error(res.errMessgae)
+        }
+    }
     useEffect(() => {
         let orderData =  JSON.parse(localStorage.getItem("orderData"))
         localStorage.removeItem("orderData")
@@ -31,17 +35,8 @@ function PaymentSuccess(props) {
     
             createNewOrder(orderData)
         }
-    }, [])
-    let createNewOrder = async (data) =>{
-        let res = await paymentOrderSuccessService(data)
-        if(res && res.errCode ==0){
-            toast.success("Thanh toán hóa đơn thành công")
-            // Không redirect nữa vì đã ở trang PaymentSuccess
-            // Người dùng có thể tự điều hướng đến trang danh sách đơn hàng nếu muốn
-        }else{
-            toast.error(res.errMessgae)
-        }
-    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [query])
     return (
 
         <div style={{height:'50vh',textAlign:'center'}}> 

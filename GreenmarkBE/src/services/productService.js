@@ -33,7 +33,7 @@ function dynamicSortMultiple() {
 let createNewProduct = (data) => {
     return new Promise(async (resolve, reject) => {
         try {
-            if (!data.categoryId || !data.classificationId || !data.name) {
+            if (!data.categoryId || !data.name) {
                 resolve({
                     errCode: 1,
                     errMessage: 'Missing required parameter!'
@@ -59,15 +59,16 @@ let createNewProduct = (data) => {
 
                 let product = await db.Product.create({
                     name: data.name,
-                    brand: data.brand || null, // Thương hiệu
                     categoryId: data.categoryId, // Danh mục
-                    classificationId: data.classificationId || data.brandId, // Phân loại (danh mục id)
+                    classificationId: data.classificationId || null, // Phân loại
                     statusId: data.statusId || 'S1', // Trạng thái
                     originalPrice: data.originalPrice || null, // Giá gốc
                     discountPrice: data.discountPrice || null, // Giá bán
                     weight: data.weight || null, // Trọng lượng tối thiểu
                     description: data.description || null, // Mô tả
-                    image: imageBuffer // Hình ảnh sản phẩm
+                    image: imageBuffer, // Hình ảnh sản phẩm
+                    brand: data.brand || null, // Thương hiệu
+                    origin: data.origin || null // Xuất xứ
                 })
 
                 resolve({
@@ -117,10 +118,7 @@ let getAllProductAdmin = (data) => {
             // Try to load products without associations first to see if basic query works
             let objectFilter = {
                 raw: true,
-                nest: true,
-                attributes: {
-                    exclude: ['brand']
-                }
+                nest: true
             }
 
             // Build where clause
@@ -266,7 +264,6 @@ let getAllProductUser = (data) => {
             let objectFilter = {
                 where: { statusId: 'S1' },
                 attributes: {
-                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
                 },
                 include: [
                     { model: db.Classification, as: 'classificationData', attributes: ['id', 'name', 'code'], required: false },
@@ -574,7 +571,7 @@ let getDetailProductById = (id) => {
 let updateProduct = (data) => {
     return new Promise(async (resolve, reject) => {
         try {
-            if (!data.id || !data.categoryId || !data.classificationId) {
+            if (!data.id || !data.categoryId) {
                 resolve({
                     errCode: 1,
                     errMessage: 'Missing required parameter!'
@@ -586,14 +583,15 @@ let updateProduct = (data) => {
                 })
                 if (product) {
                     product.name = data.name || product.name;
-                    product.brand = data.brand || product.brand;
                     product.categoryId = data.categoryId;
-                    product.classificationId = data.classificationId || data.brandId;
+                    product.classificationId = data.classificationId !== undefined ? data.classificationId : product.classificationId;
                     product.statusId = data.statusId || product.statusId;
                     product.originalPrice = data.originalPrice || product.originalPrice;
                     product.discountPrice = data.discountPrice || product.discountPrice;
                     product.weight = data.weight || product.weight;
                     product.description = data.description || product.description;
+                    product.brand = data.brand !== undefined ? data.brand : product.brand;
+                    product.origin = data.origin !== undefined ? data.origin : product.origin;
 
                     // Handle image update if provided
                     if (data.image) {
@@ -668,14 +666,6 @@ let deleteProduct = (data) => {
                             // Continue even if images don't exist
                         }
 
-                        try {
-                            // Delete product detail sizes
-                            await db.ProductDetailSize.destroy({
-                                where: { productdetailId: productDetailId }
-                            })
-                        } catch (err) {
-                            // Continue even if sizes don't exist
-                        }
 
                         try {
                             // Delete product detail
@@ -721,9 +711,6 @@ let getAllProductDetailById = (data) => {
                 if (productdetail.rows && productdetail.rows.length > 0) {
                     for (let i = 0; i < productdetail.rows.length; i++) {
                         productdetail.rows[i].productImageData = await db.ProductImage.findAll({
-                            where: { productdetailId: productdetail.rows[i].id }
-                        })
-                        productdetail.rows[i].productsize = await db.ProductDetailSize.findAll({
                             where: { productdetailId: productdetail.rows[i].id }
                         })
                         if (productdetail.rows[i].productImageData && productdetail.rows[i].productImageData.length > 0) {
@@ -798,13 +785,6 @@ let createNewProductDetail = (data) => {
 
                         productdetailId: productdetail.id,
                         image: data.image
-                    })
-                    await db.ProductDetailSize.create({
-                        productdetailId: productdetail.id,
-                        width: data.width,
-                        height: data.height,
-                        sizeId: data.sizeId,
-                        weight: data.weight
                     })
                 }
                 resolve({
@@ -1031,200 +1011,11 @@ let deleteProductDetail = (data) => {
                     let productImg = await db.ProductImage.findOne({
                         where: { productdetailId: data.id }
                     })
-                    let productSize = await db.ProductDetailSize.findOne({
-                        where: { productdetailId: data.id }
-                    })
                     if (productImg) {
                         await db.ProductImage.destroy({
                             where: { productdetailId: data.id }
                         })
                     }
-                    if (productSize) {
-                        await db.ProductDetailSize.destroy({
-                            where: { productdetailId: data.id }
-                        })
-                    }
-                    resolve({
-                        errCode: 0,
-                        errMessage: 'ok'
-                    })
-                } else {
-                    resolve({
-                        errCode: 2,
-                        errMessage: 'Product Image not found!'
-                    })
-                }
-
-            }
-
-
-        } catch (error) {
-            reject(error)
-        }
-    })
-}
-let getAllProductDetailSizeById = (data) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (!data.id || !data.limit || !data.offset) {
-                resolve({
-                    errCode: 1,
-                    errMessage: 'Missing required parameter!'
-                })
-            } else {
-                let productsize = await db.ProductDetailSize.findAndCountAll({
-                    where: { productdetailId: data.id },
-                    limit: +data.limit,
-                    offset: +data.offset,
-                    include: [
-                        { model: db.Allcode, as: 'sizeData', attributes: ['value', 'code'] },
-
-                    ],
-                    raw: true,
-                    nest: true
-                })
-                for (let i = 0; i < productsize.rows.length > 0; i++) {
-                    let receiptDetail = await db.ReceiptDetail.findAll({ where: { productDetailSizeId: productsize.rows[i].id } })
-                    let orderDetail = await db.OrderDetail.findAll({ where: { productId: productsize.rows[i].id } })
-                    let quantity = 0
-                    for (let j = 0; j < receiptDetail.length; j++) {
-                        quantity = quantity + receiptDetail[j].quantity
-                    }
-                    for (let k = 0; k < orderDetail.length; k++) {
-                        let order = await db.OrderProduct.findOne({ where: { id: orderDetail[k].orderId } })
-                        if (order.statusId != 'S7') {
-
-                            quantity = quantity - orderDetail[k].quantity
-                        }
-
-                    }
-
-
-
-                    productsize.rows[i].stock = quantity
-                }
-                resolve({
-                    errCode: 0,
-                    data: productsize.rows,
-                    count: productsize.count
-                })
-            }
-
-        } catch (error) {
-            reject(error)
-        }
-    })
-}
-let createNewProductDetailSize = (data) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (!data.productdetailId || !data.sizeId) {
-                resolve({
-                    errCode: 1,
-                    errMessage: 'Missing required parameter!'
-                })
-            } else {
-                await db.ProductDetailSize.create({
-                    productdetailId: data.productdetailId,
-                    sizeId: data.sizeId,
-                    width: data.width,
-                    height: data.height,
-                    weight: data.weight,
-                })
-                resolve({
-                    errCode: 0,
-                    errMessage: 'ok'
-                })
-            }
-
-
-        } catch (error) {
-            reject(error)
-        }
-    })
-}
-let getDetailProductDetailSizeById = (id) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (!id) {
-                resolve({
-                    errCode: 1,
-                    errMessage: 'Missing required parameter!'
-                })
-            } else {
-                let res = await db.ProductDetailSize.findOne({
-                    where: { id: id },
-                })
-
-                resolve({
-                    errCode: 0,
-                    data: res
-                })
-            }
-
-        } catch (error) {
-            reject(error)
-        }
-    })
-}
-let updateProductDetailSize = (data) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (!data.id || !data.sizeId) {
-                resolve({
-                    errCode: 1,
-                    errMessage: 'Missing required parameter!'
-                })
-            } else {
-
-                let res = await db.ProductDetailSize.findOne({
-                    where: { id: data.id },
-                    raw: false
-                })
-                if (res) {
-                    res.sizeId = data.sizeId
-                    res.width = data.width
-                    res.height = data.height
-
-                    res.weight = data.weight
-                    await res.save();
-                    resolve({
-                        errCode: 0,
-                        errMessage: 'ok'
-                    })
-                } else {
-                    resolve({
-                        errCode: 2,
-                        errMessage: 'Product Image not found!'
-                    })
-                }
-
-            }
-
-
-        } catch (error) {
-            reject(error)
-        }
-    })
-}
-let deleteProductDetailSize = (data) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (!data.id) {
-                resolve({
-                    errCode: 1,
-                    errMessage: 'Missing required parameter!'
-                })
-            } else {
-
-                let res = await db.ProductDetailSize.findOne({
-                    where: { id: data.id },
-                    raw: false
-                })
-                if (res) {
-                    await db.ProductDetailSize.destroy({
-                        where: { id: data.id }
-                    })
                     resolve({
                         errCode: 0,
                         errMessage: 'ok'
@@ -1250,7 +1041,6 @@ let getProductFeature = (limit) => {
             let res = await db.Product.findAll({
                 where: { statusId: 'S1' },
                 attributes: {
-                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
                 },
                 include: [
                     { model: db.Allcode, as: 'statusData', attributes: ['value', 'code'], required: false },
@@ -1268,8 +1058,6 @@ let getProductFeature = (limit) => {
                 res[i].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
 
                 for (let j = 0; j < res[i].productDetail.length; j++) {
-                    res[i].productDetail[j].productDetailSize = await db.ProductDetailSize.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
-
                     res[i].price = res[i].productDetail[0].discountPrice
                     res[i].productDetail[j].productImage = await db.ProductImage.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
                     for (let k = 0; k < res[i].productDetail[j].productImage.length > 0; k++) {
@@ -1296,7 +1084,6 @@ let getProductNew = (limit) => {
             let res = await db.Product.findAll({
                 where: { statusId: 'S1' },
                 attributes: {
-                    exclude: ['brand'] // Loại trừ cột brand vì không tồn tại trong database
                 },
                 include: [
                     { model: db.Allcode, as: 'statusData', attributes: ['value', 'code'], required: false },
@@ -1314,8 +1101,6 @@ let getProductNew = (limit) => {
                 res[i].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
 
                 for (let j = 0; j < res[i].productDetail.length; j++) {
-                    res[i].productDetail[j].productDetailSize = await db.ProductDetailSize.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
-
                     res[i].price = res[i].productDetail[0].discountPrice
                     res[i].productDetail[j].productImage = await db.ProductImage.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
                     for (let k = 0; k < res[i].productDetail[j].productImage.length > 0; k++) {
@@ -1349,23 +1134,20 @@ let getProductShopCart = (data) => {
                 let shopcart = await db.ShopCart.findAll({ where: { userId: data.userId } })
 
                 for (let i = 0; i < shopcart.length; i++) {
-                    let productDetailSize = await db.ProductDetailSize.findOne({ where: { id: shopcart[i].productdetailsizeId } })
-
-                    let productDetail = await db.ProductDetail.findOne({ where: { id: productDetailSize.productdetailId } })
-
+                    // Sử dụng productId trực tiếp từ ShopCart
                     let product = await db.Product.findOne({
-                        where: { id: productDetail.productId },
+                        where: { id: shopcart[i].productId },
                         include: [
                             { model: db.Allcode, as: 'statusData', attributes: ['value', 'code'] },
                         ],
-
                         limit: +data.limit,
                         order: [['view', 'DESC']],
                         raw: true,
                         nest: true
                     })
-                    productArr.push(product)
-
+                    if (product) {
+                        productArr.push(product)
+                    }
                 }
 
                 if (productArr && productArr.length > 0) {
@@ -1377,7 +1159,6 @@ let getProductShopCart = (data) => {
                         productArr[g].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
 
                         for (let j = 0; j < productArr[g].productDetail.length; j++) {
-                            productArr[g].productDetail[j].productDetailSize = await db.ProductDetailSize.findAll({ where: { productdetailId: productArr[g].productDetail[j].id }, raw: true })
 
                             productArr[g].price = productArr[g].productDetail[0].discountPrice
                             productArr[g].productDetail[j].productImage = await db.ProductImage.findAll({ where: { productdetailId: productArr[g].productDetail[j].id }, raw: true })
@@ -1456,7 +1237,6 @@ let getProductRecommend = (data) => {
                         productArr[g].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
 
                         for (let j = 0; j < productArr[g].productDetail.length; j++) {
-                            productArr[g].productDetail[j].productDetailSize = await db.ProductDetailSize.findAll({ where: { productdetailId: productArr[g].productDetail[j].id }, raw: true })
 
                             productArr[g].price = productArr[g].productDetail[0].discountPrice
                             productArr[g].productDetail[j].productImage = await db.ProductImage.findAll({ where: { productdetailId: productArr[g].productDetail[j].id }, raw: true })
@@ -1504,8 +1284,6 @@ let getAllProducts = () => {
                 res[i].productDetail = await db.ProductDetail.findAll(objectFilterProductDetail)
 
                 for (let j = 0; j < res[i].productDetail.length; j++) {
-                    res[i].productDetail[j].productDetailSize = await db.ProductDetailSize.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
-
                     res[i].price = res[i].productDetail[0].discountPrice
                     res[i].productDetail[j].productImage = await db.ProductImage.findAll({ where: { productdetailId: res[i].productDetail[j].id }, raw: true })
                     for (let k = 0; k < res[i].productDetail[j].productImage.length > 0; k++) {
@@ -1544,11 +1322,6 @@ module.exports = {
     updateProductDetailImage: updateProductDetailImage,
     deleteProductDetailImage: deleteProductDetailImage,
     deleteProductDetail: deleteProductDetail,
-    getAllProductDetailSizeById: getAllProductDetailSizeById,
-    createNewProductDetailSize: createNewProductDetailSize,
-    getDetailProductDetailSizeById: getDetailProductDetailSizeById,
-    updateProductDetailSize: updateProductDetailSize,
-    deleteProductDetailSize: deleteProductDetailSize,
     getProductFeature: getProductFeature,
     getProductNew: getProductNew,
     getProductShopCart: getProductShopCart,
